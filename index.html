@@ -1,0 +1,3463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP Physics 1: Launch Vector — Level 1</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #131a26;
+    --border: #233044;
+    --text: #e5e7eb;
+    --muted: #7c8da6;
+    --emerald: #10b981;
+    --emerald-soft: #34d399;
+    --cyan: #22d3ee;
+    --amber: #fbbf24;
+    --crimson: #ef4444;
+    --blue: #38bdf8;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 12px;
+  }
+
+  button, input { font: inherit; }
+  [hidden] { display: none !important; }
+
+  #app {
+    width: 100vw;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: 56px minmax(0, 1fr);
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 30% 5%, rgba(34, 211, 238, 0.055), transparent 32%),
+      var(--bg);
+  }
+
+  .topbar {
+    height: 56px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    align-items: center;
+    gap: 14px;
+    padding: 0 16px;
+    background: linear-gradient(180deg, #111927 0%, #0c131e 100%);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 20;
+    min-width: 0;
+  }
+
+  .topbar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.38), rgba(16, 185, 129, 0.34), transparent);
+    pointer-events: none;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .brand-copy { min-width: 0; }
+
+  .app-title {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.1;
+    font-weight: 850;
+    letter-spacing: 0.09em;
+    color: #f1f5f9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app-subtitle {
+    margin-top: 3px;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.17em;
+    color: #64748b;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .level-badge {
+    flex: 0 0 auto;
+    padding: 5px 8px;
+    border: 1px solid #2d455f;
+    border-radius: 4px;
+    background: #0c1c2a;
+    color: #7dd3fc;
+    font-family: var(--mono);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    text-transform: uppercase;
+    box-shadow: inset 0 0 18px rgba(34, 211, 238, 0.035);
+  }
+
+  .level-switcher {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px;
+    border: 1px solid #2c3b50;
+    border-radius: 5px;
+    background: #080f18;
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.22);
+    flex: 0 0 auto;
+  }
+
+  .level-btn {
+    height: 26px;
+    padding: 0 9px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: #647a94;
+    font-family: var(--mono);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .level-btn:hover {
+    color: #cbd5e1;
+    background: rgba(71, 96, 126, 0.16);
+  }
+
+  .level-btn.active {
+    color: #05131d;
+    background: #22d3ee;
+    border-color: #67e8f9;
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.28);
+  }
+
+  .level-btn[data-level="2"].active {
+    color: #1d1202;
+    background: #f59e0b;
+    border-color: #fbbf24;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.28);
+  }
+
+  .target-readout {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 6px 11px;
+    border: 1px solid #2c3b50;
+    border-radius: 5px;
+    background: #0a111b;
+    color: #71849d;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.16);
+  }
+
+  .target-readout .goal-label { color: #94a3b8; }
+  .target-readout strong {
+    color: var(--amber);
+    font-size: 14px;
+    letter-spacing: -0.02em;
+    text-shadow: 0 0 15px rgba(251, 191, 36, 0.2);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .action-btn {
+    height: 32px;
+    padding: 0 15px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    color: #02130d;
+    background: var(--emerald);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease, opacity 120ms ease;
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.2), 0 8px 22px rgba(16, 185, 129, 0.17);
+    white-space: nowrap;
+  }
+
+  .action-btn:hover {
+    background: #18c98c;
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.28), 0 10px 24px rgba(16, 185, 129, 0.23);
+  }
+
+  .action-btn:active { transform: translateY(0); }
+  .action-btn:disabled {
+    cursor: wait;
+    opacity: 0.58;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .action-btn.reset {
+    background: #334155;
+    border-color: #40516a;
+    color: #dbe5f0;
+    box-shadow: none;
+  }
+  .action-btn.reset:hover {
+    background: #3d4f68;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+  }
+
+  #launchBtn {
+    height: 38px;
+    padding: 0 21px;
+    border-color: #6ee7b7;
+    background: linear-gradient(180deg, #34d399 0%, #10b981 52%, #059669 100%);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-shadow: 0 1px 1px rgba(255, 255, 255, 0.18);
+    box-shadow: 0 0 0 1px rgba(110, 231, 183, 0.42), 0 0 18px rgba(16, 185, 129, 0.28), 0 8px 22px rgba(16, 185, 129, 0.22);
+  }
+
+  #launchBtn:hover {
+    background: linear-gradient(180deg, #6ee7b7 0%, #10b981 55%, #059669 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 1px rgba(167, 243, 208, 0.52), 0 0 24px rgba(16, 185, 129, 0.38), 0 10px 26px rgba(16, 185, 129, 0.28);
+  }
+
+  #launchBtn:active { transform: translateY(0); }
+
+  #launchBtn:focus-visible {
+    outline: 2px solid #a7f3d0;
+    outline-offset: 2px;
+  }
+
+  .main {
+    min-height: 0;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 65% 35%;
+  }
+
+  .left-column {
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: 72% 28%;
+    overflow: hidden;
+    border-right: 1px solid var(--border);
+    background: #080c13;
+  }
+
+  .canvas-panel {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: #08101a;
+  }
+
+  #simCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+  }
+
+  .canvas-hud {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 9px;
+    border: 1px solid rgba(51, 71, 95, 0.65);
+    border-radius: 4px;
+    background: rgba(8, 14, 23, 0.78);
+    backdrop-filter: blur(7px);
+    font-family: var(--mono);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #93a4bb;
+    pointer-events: none;
+    text-transform: uppercase;
+    z-index: 3;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 9px rgba(16, 185, 129, 0.7);
+    flex: 0 0 auto;
+  }
+  .status-dot.flying {
+    background: var(--amber);
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.8);
+    animation: pulse 720ms ease-in-out infinite alternate;
+  }
+  .status-dot.landed {
+    background: var(--cyan);
+    box-shadow: 0 0 10px rgba(34, 211, 238, 0.8);
+  }
+  .status-dot.blocked {
+    background: var(--amber);
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.9);
+  }
+
+  @keyframes pulse {
+    from { opacity: 0.46; transform: scale(0.82); }
+    to { opacity: 1; transform: scale(1.08); }
+  }
+
+  .canvas-legend {
+    position: absolute;
+    right: 14px;
+    top: 12px;
+    display: flex;
+    gap: 10px;
+    padding: 6px 9px;
+    border: 1px solid rgba(51, 71, 95, 0.55);
+    border-radius: 4px;
+    background: rgba(8, 14, 23, 0.7);
+    backdrop-filter: blur(6px);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.06em;
+    color: #8192aa;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-swatch { width: 13px; height: 2px; border-radius: 2px; }
+  .legend-swatch.vx { background: var(--blue); box-shadow: 0 0 8px rgba(56, 189, 248, 0.65); }
+  .legend-swatch.vy { background: var(--emerald-soft); box-shadow: 0 0 8px rgba(52, 211, 153, 0.6); }
+
+  .controls-panel {
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #121a27 0%, #0f1722 100%);
+    border-top: 1px solid var(--border);
+  }
+
+  .controls-head {
+    height: 30px;
+    flex: 0 0 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    border-bottom: 1px solid rgba(35, 48, 68, 0.7);
+    background: rgba(10, 16, 26, 0.32);
+  }
+
+  .controls-head h2 {
+    margin: 0;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #a7b5c8;
+  }
+
+  .controls-hint {
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.05em;
+    color: #5e7189;
+    white-space: nowrap;
+  }
+
+  .controls-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 8px 10px 10px;
+  }
+
+  .controls-grid {
+    min-width: 748px;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(142px, 1fr));
+    grid-template-rows: repeat(2, minmax(54px, 1fr));
+    gap: 7px;
+  }
+
+  .param-card {
+    min-width: 0;
+    min-height: 0;
+    padding: 7px 8px 6px;
+    border: 1px solid #24334a;
+    border-radius: 6px;
+    background:
+      linear-gradient(145deg, rgba(255,255,255,0.018), transparent 48%),
+      linear-gradient(180deg, #16202e 0%, #101722 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+  }
+
+  .param-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 7px;
+    min-width: 0;
+  }
+  .param-identity {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    min-width: 0;
+  }
+  .param-symbol {
+    color: #dbeafe;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .param-name {
+    color: #6f829a;
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .param-unit {
+    flex: 0 0 auto;
+    color: #5f7189;
+    font-family: var(--mono);
+    font-size: 8px;
+  }
+
+  .param-inputs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 62px;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 16px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.34), #263750);
+    border: 1px solid rgba(71, 91, 117, 0.28);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 11px;
+    height: 11px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: #d1fae5;
+    border: 2px solid #059669;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.45);
+  }
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.34), #263750);
+    border: 1px solid rgba(71, 91, 117, 0.28);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #d1fae5;
+    border: 2px solid #059669;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.45);
+  }
+  input[type="range"]:focus { outline: none; }
+  input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.26); }
+
+  .number-input {
+    width: 100%;
+    height: 23px;
+    padding: 0 5px;
+    border: 1px solid #2b3a51;
+    border-radius: 3px;
+    background: #0a111a;
+    color: #d1fae5;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-align: right;
+    outline: none;
+    -moz-appearance: textfield;
+    appearance: textfield;
+    transition: border-color 110ms ease, box-shadow 110ms ease;
+  }
+  .number-input::-webkit-outer-spin-button,
+  .number-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .number-input:focus {
+    border-color: rgba(16, 185, 129, 0.72);
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.12);
+  }
+
+  .inspector-panel {
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background:
+      linear-gradient(180deg, rgba(34, 211, 238, 0.025), transparent 210px),
+      linear-gradient(180deg, #121a26 0%, #0d141f 100%);
+    scrollbar-color: #33465d #0d141f;
+    scrollbar-width: thin;
+  }
+
+  .inspector-panel::-webkit-scrollbar,
+  .controls-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .inspector-panel::-webkit-scrollbar-track,
+  .controls-scroll::-webkit-scrollbar-track { background: transparent; }
+  .inspector-panel::-webkit-scrollbar-thumb,
+  .controls-scroll::-webkit-scrollbar-thumb {
+    background: #2a3a50;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .inspector-head {
+    position: sticky;
+    top: 0;
+    z-index: 8;
+    padding: 13px 15px 12px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(17, 25, 37, 0.96);
+    backdrop-filter: blur(9px);
+  }
+
+  .inspector-eyebrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+    color: #5f7893;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 6px;
+    border: 1px solid rgba(16, 185, 129, 0.32);
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.07);
+    color: #6ee7b7;
+    font-size: 7px;
+    letter-spacing: 0.11em;
+    white-space: nowrap;
+  }
+  .live-pill::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 7px rgba(16, 185, 129, 0.7);
+  }
+
+  .inspector-head h1 {
+    margin: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.35;
+    font-weight: 750;
+    letter-spacing: 0.005em;
+  }
+
+  .inspector-subtitle {
+    margin: 5px 0 0;
+    color: #697c94;
+    font-size: 9px;
+    line-height: 1.5;
+  }
+
+  .inspector-body {
+    padding: 11px 13px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .formula-card {
+    overflow: hidden;
+    border: 1px solid #243247;
+    border-radius: 6px;
+    background: linear-gradient(180deg, rgba(22, 32, 46, 0.96), rgba(14, 21, 32, 0.96));
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.018);
+  }
+
+  .formula-card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(35, 48, 68, 0.8);
+    background: linear-gradient(90deg, rgba(34, 211, 238, 0.045), transparent 62%);
+  }
+
+  .card-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 21px;
+    height: 18px;
+    flex: 0 0 auto;
+    border: 1px solid #2b455d;
+    border-radius: 3px;
+    background: #0b1723;
+    color: #67e8f9;
+    font-family: var(--mono);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+  }
+
+  .formula-card-head h2 {
+    flex: 1 1 auto;
+    margin: 0;
+    color: #bac7d8;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+  }
+
+  .card-tag {
+    flex: 0 0 auto;
+    color: #546a83;
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .formula-row {
+    padding: 7px 10px 8px;
+    border-bottom: 1px solid rgba(35, 48, 68, 0.46);
+  }
+  .formula-row:last-child { border-bottom: 0; }
+
+  .formula-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .f-name {
+    color: #899bb1;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+  }
+
+  .f-eq {
+    color: #cbd5e1;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+  .f-eq sub { font-size: 6.5px; }
+  .f-eq sup { font-size: 6.5px; }
+
+  .f-sub, .f-result {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .f-sub { margin-top: 3px; color: #71839b; }
+  .f-result {
+    margin-top: 1px;
+    color: #5eead4;
+    font-weight: 750;
+    text-shadow: 0 0 15px rgba(45, 212, 191, 0.1);
+  }
+  .f-result.amber { color: #fcd34d; }
+  .f-result.blue { color: #7dd3fc; }
+  .f-result.crimson { color: #fca5a5; }
+
+  .engine-note {
+    margin: 0;
+    padding: 7px 10px 8px;
+    color: #5f748e;
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 1.5;
+    border-top: 1px dashed rgba(46, 64, 86, 0.65);
+    background: rgba(5, 10, 16, 0.18);
+  }
+
+  .result-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(4, 8, 14, 0.57);
+    backdrop-filter: blur(4px);
+    animation: fadeIn 220ms ease both;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .result-banner {
+    width: min(540px, 100%);
+    position: relative;
+    overflow: hidden;
+    padding: 20px 21px 18px;
+    border: 1px solid #35506a;
+    border-radius: 9px;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.08), transparent 43%),
+      linear-gradient(155deg, #172333 0%, #0d1622 74%);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    animation: bannerIn 260ms cubic-bezier(0.18, 0.86, 0.31, 1.12) both;
+  }
+  .result-banner.miss {
+    border-color: #56333d;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(239, 68, 68, 0.09), transparent 44%),
+      linear-gradient(155deg, #231c25 0%, #120f16 74%);
+  }
+  .result-banner.blocked {
+    border-color: #6f4a24;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(245, 158, 11, 0.12), transparent 44%),
+      linear-gradient(155deg, #282017 0%, #15110d 74%);
+  }
+
+  @keyframes bannerIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .result-kicker {
+    color: #6ee7b7;
+    font-family: var(--mono);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .result-banner.miss .result-kicker { color: #fca5a5; }
+  .result-banner.blocked .result-kicker { color: #fbbf24; }
+
+  .result-banner h2 {
+    margin: 6px 0 5px;
+    color: #f8fafc;
+    font-size: clamp(19px, 2.4vw, 29px);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+  .result-banner.miss h2 { color: #ffe4e6; }
+  .result-banner.blocked h2 { color: #fef3c7; }
+
+  .result-copy {
+    margin: 0 0 14px;
+    max-width: 42ch;
+    color: #8193aa;
+    font-size: 10px;
+    line-height: 1.55;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 14px;
+  }
+
+  .result-stat {
+    padding: 8px 9px;
+    border: 1px solid rgba(51, 71, 95, 0.68);
+    border-radius: 5px;
+    background: rgba(6, 12, 20, 0.45);
+  }
+  .result-stat span {
+    display: block;
+    margin-bottom: 3px;
+    color: #657a93;
+    font-family: var(--mono);
+    font-size: 6.8px;
+    letter-spacing: 0.095em;
+    text-transform: uppercase;
+  }
+  .result-stat strong {
+    display: block;
+    color: #d9f99d;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .result-banner.miss .result-stat strong { color: #fecdd3; }
+  .result-banner.blocked .result-stat strong { color: #fcd34d; }
+
+  .result-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .result-btn-group {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+
+  .result-tolerance {
+    color: #5f748e;
+    font-family: var(--mono);
+    font-size: 7.5px;
+    line-height: 1.45;
+    letter-spacing: 0.04em;
+  }
+
+  .retry-btn {
+    height: 31px;
+    flex: 0 0 auto;
+    padding: 0 14px;
+    border: 1px solid rgba(52, 211, 153, 0.36);
+    border-radius: 4px;
+    background: rgba(16, 185, 129, 0.14);
+    color: #6ee7b7;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: background 120ms ease, transform 120ms ease;
+  }
+  .retry-btn:hover {
+    background: rgba(16, 185, 129, 0.23);
+    transform: translateY(-1px);
+  }
+  .result-banner.miss .retry-btn {
+    border-color: rgba(251, 113, 133, 0.36);
+    background: rgba(239, 68, 68, 0.12);
+    color: #fda4af;
+  }
+  .result-banner.miss .retry-btn:hover { background: rgba(239, 68, 68, 0.2); }
+  .result-banner.blocked .retry-btn {
+    border-color: rgba(251, 191, 36, 0.36);
+    background: rgba(245, 158, 11, 0.11);
+    color: #fcd34d;
+  }
+  .result-banner.blocked .retry-btn:hover { background: rgba(245, 158, 11, 0.2); }
+
+  .next-btn {
+    height: 31px;
+    flex: 0 0 auto;
+    padding: 0 14px;
+    border: 1px solid rgba(34, 211, 238, 0.4);
+    border-radius: 4px;
+    background: rgba(34, 211, 238, 0.14);
+    color: #67e8f9;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background 120ms ease, transform 120ms ease;
+  }
+  .next-btn:hover {
+    background: rgba(34, 211, 238, 0.24);
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 1180px) {
+    .controls-grid {
+      min-width: 0;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .param-card { padding-left: 6px; padding-right: 6px; }
+    .param-inputs { grid-template-columns: minmax(0, 1fr) 55px; gap: 5px; }
+    .level-badge { display: none; }
+  }
+
+  @media (max-width: 900px) {
+    .target-readout { padding: 5px 8px; gap: 5px; }
+    .target-readout strong { font-size: 12px; }
+    .app-title { font-size: 13px; }
+    .topbar { gap: 7px; padding: 0 10px; }
+    .action-btn { padding: 0 10px; }
+    #launchBtn { height: 36px; padding: 0 15px; font-size: 11px; }
+    .level-switcher { gap: 2px; padding: 2px; }
+    .level-btn { padding: 0 6px; font-size: 7px; }
+    .inspector-head h1 { font-size: 12px; }
+  }
+
+  @media (max-height: 720px) {
+    .controls-grid { grid-template-rows: repeat(2, minmax(50px, 1fr)); }
+    .inspector-head { padding: 10px 13px 9px; }
+    .inspector-head h1 { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-copy">
+        <h1 class="app-title">AP PHYSICS 1: LAUNCH VECTOR</h1>
+        <div class="app-subtitle">Computational trajectory laboratory</div>
+      </div>
+      <div class="level-badge" id="levelBadge">LEVEL 1: THE BRICK RESEARCH LAB</div>
+    </div>
+
+    <div class="level-switcher" id="levelSwitcher" role="group" aria-label="Select lab level">
+      <button class="level-btn active" type="button" data-level="0" aria-pressed="true">LEVEL 1</button>
+      <button class="level-btn" type="button" data-level="1" aria-pressed="false">LEVEL 2</button>
+      <button class="level-btn" type="button" data-level="2" aria-pressed="false">LEVEL 3</button>
+    </div>
+
+    <div class="target-readout" id="targetReadout" aria-label="Goal: 35.0 meters, plus or minus 1.5 meters">
+      <span class="goal-label">GOAL:</span>
+      <strong id="targetValue">35.0 m</strong>
+      <span id="targetTolerance">(&plusmn;1.5 m)</span>
+    </div>
+
+    <div class="actions">
+      <button class="action-btn" id="launchBtn" type="button">LAUNCH!</button>
+      <button class="action-btn reset" id="resetBtn" type="button">RESET</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="left-column">
+      <div class="canvas-panel" id="canvasPanel">
+        <canvas id="simCanvas" aria-label="Procedural physics simulation canvas"></canvas>
+        <div class="canvas-hud">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">READY TO LAUNCH</span>
+        </div>
+        <div class="canvas-legend" aria-hidden="true">
+          <span class="legend-item"><span class="legend-swatch vx"></span>V<sub>X</sub></span>
+          <span class="legend-item"><span class="legend-swatch vy"></span>V<sub>Y</sub></span>
+        </div>
+        <div class="result-overlay" id="resultOverlay" hidden></div>
+      </div>
+
+      <section class="controls-panel" aria-label="Physics parameters">
+        <div class="controls-head">
+          <h2>10 Physics Parameters</h2>
+          <span class="controls-hint">SLIDER + NUMERIC ENTRY &middot; LIVE RECALC</span>
+        </div>
+        <div class="controls-scroll">
+          <div class="controls-grid" id="controlsGrid"></div>
+        </div>
+      </section>
+    </section>
+
+    <aside class="inspector-panel" aria-label="Live physics formula inspector">
+      <div class="inspector-head">
+        <div class="inspector-eyebrow">
+          <span>Units 1&ndash;4 &middot; Real-time solver</span>
+          <span class="live-pill">LIVE</span>
+        </div>
+        <h1>Live AP Physics 1 Formula &amp; Step-by-Step Math Inspector</h1>
+        <p class="inspector-subtitle">Every symbolic equation, exact numeric substitution, and evaluated result updates as the rig changes.</p>
+      </div>
+      <div class="inspector-body" id="formulaInspector"></div>
+    </aside>
+  </main>
+</div>
+
+<script>
+"use strict";
+
+const PHYSICS_DT = 0.005;
+const MAX_SIM_STEPS = 400000;
+
+const LEVELS = [
+  {
+    id: 0,
+    badge: "LEVEL 1: THE BRICK RESEARCH LAB",
+    name: "Level 1: The Brick Research Lab",
+    target: 35.0,
+    tolerance: 1.5,
+    viewSpan: 48,
+    markerStep: 5,
+    targetLabel: "35.0 m  ±1.5 m",
+    targetWindow: "33.5 m to 36.5 m",
+    winCopy: "The projectile landed inside the brick research lab target zone. Level 1 objective complete.",
+    accent: "#fbbf24",
+    accentSoft: "#fcd34d",
+    targetRingInner: "rgba(254, 243, 199, 0.95)",
+    targetFill: "rgba(251, 191, 36, 0.92)",
+    accentRgb: "251, 191, 36",
+    glowCenter: "rgba(251, 191, 36, 0.075)",
+    glowMid: "rgba(154, 52, 18, 0.035)",
+    glowEnd: "rgba(154, 52, 18, 0)",
+    ball: {
+      glow: "rgba(239, 68, 68, 0.8)",
+      highlight: "#fecaca",
+      mid: "#f87171",
+      base: "#ef4444",
+      dark: "#991b1b",
+      stroke: "rgba(127, 29, 29, 0.95)",
+      trail: "rgba(251, 113, 133, 0.62)",
+      trailGlow: "rgba(239, 68, 68, 0.38)",
+      impactHit: "rgba(52, 211, 153, 0.72)",
+      impactMiss: "rgba(251, 113, 133, 0.72)"
+    },
+    building: { type: "brick", label: "BRICK LAB", width: 5.4, height: 4.8 },
+    walls: []
+  },
+  {
+    id: 1,
+    badge: "LEVEL 2: THE GLASS TECH TOWER",
+    name: "Level 2: The Glass Tech Tower",
+    target: 68.0,
+    tolerance: 2.0,
+    viewSpan: 80,
+    markerStep: 10,
+    targetLabel: "68.0 m  ±2.0 m",
+    targetWindow: "66.0 m to 70.0 m",
+    winCopy: "The projectile landed inside the glass tech tower target zone. Level 2 objective complete.",
+    accent: "#22d3ee",
+    accentSoft: "#a5f3fc",
+    targetRingInner: "rgba(207, 250, 254, 0.96)",
+    targetFill: "rgba(34, 211, 238, 0.92)",
+    accentRgb: "34, 211, 238",
+    glowCenter: "rgba(34, 211, 238, 0.085)",
+    glowMid: "rgba(30, 58, 138, 0.045)",
+    glowEnd: "rgba(30, 58, 138, 0)",
+    ball: {
+      glow: "rgba(6, 182, 212, 0.85)",
+      highlight: "#cffafe",
+      mid: "#22d3ee",
+      base: "#06b6d4",
+      dark: "#0e7490",
+      stroke: "rgba(8, 145, 178, 0.96)",
+      trail: "rgba(34, 211, 238, 0.68)",
+      trailGlow: "rgba(6, 182, 212, 0.42)",
+      impactHit: "rgba(34, 211, 238, 0.82)",
+      impactMiss: "rgba(251, 113, 133, 0.72)"
+    },
+    building: { type: "glass", label: "GLASS TOWER", width: 8.4, height: 27.5 },
+    walls: [
+      { x: 34, width: 1.5, height: 14.0, label: "14.0 m" }
+    ]
+  },
+  {
+    id: 2,
+    badge: "LEVEL 3: THE OBSIDIAN FORTRESS",
+    name: "Level 3: The Obsidian Fortress",
+    target: 105.0,
+    tolerance: 2.5,
+    viewSpan: 120,
+    markerStep: 10,
+    targetLabel: "105.0 m  ±2.5 m",
+    targetWindow: "102.5 m to 107.5 m",
+    winCopy: "All three lab objectives are complete. Restart the lab or fire another shot on Level 3.",
+    accent: "#f59e0b",
+    accentSoft: "#fcd34d",
+    targetRingInner: "rgba(254, 243, 199, 0.98)",
+    targetFill: "rgba(245, 158, 11, 0.94)",
+    accentRgb: "245, 158, 11",
+    glowCenter: "rgba(245, 158, 11, 0.09)",
+    glowMid: "rgba(120, 53, 15, 0.05)",
+    glowEnd: "rgba(120, 53, 15, 0)",
+    ball: {
+      glow: "rgba(245, 158, 11, 0.88)",
+      highlight: "#fef3c7",
+      mid: "#fbbf24",
+      base: "#f59e0b",
+      dark: "#92400e",
+      stroke: "rgba(146, 64, 14, 0.96)",
+      trail: "rgba(251, 191, 36, 0.68)",
+      trailGlow: "rgba(245, 158, 11, 0.42)",
+      impactHit: "rgba(245, 158, 11, 0.86)",
+      impactMiss: "rgba(251, 113, 133, 0.72)"
+    },
+    building: { type: "fortress", label: "OBSIDIAN FORTRESS", width: 11.4, height: 25.5 },
+    walls: [
+      { x: 38, width: 1.5, height: 16.0, label: "16.0 m" },
+      { x: 74, width: 1.5, height: 22.0, label: "22.0 m" }
+    ]
+  }
+];
+
+let activeLevelIndex = 0;
+const activeLevel = () => LEVELS[activeLevelIndex];
+
+const DEFAULTS = Object.freeze({
+  m: 2.0,
+  theta: 35,
+  x: 1.20,
+  k: 600,
+  mu_k: 0.00,
+  phi: 0,
+  g: 9.80,
+  h_stand: 2.0,
+  h_box: 3.0,
+  b_y: 0.00
+});
+
+const PARAMS = [
+  { key: "m",       symbol: "m",       name: "Projectile Mass",     unit: "kg",    min: 0.5, max: 10.0, step: 0.10, decimals: 1 },
+  { key: "theta",   symbol: "θ",       name: "Launch Angle",        unit: "deg",   min: 0,   max: 90,   step: 1,    decimals: 0 },
+  { key: "x",       symbol: "x",       name: "Spring Compression",  unit: "m",     min: 0.10, max: 3.00, step: 0.05, decimals: 2 },
+  { key: "k",       symbol: "k",       name: "Spring Constant",     unit: "N/m",   min: 100, max: 2000, step: 25,   decimals: 0 },
+  { key: "mu_k",    symbol: "μₖ",      name: "Kinetic Friction",    unit: "",      min: 0.00, max: 0.80, step: 0.01, decimals: 2 },
+  { key: "phi",     symbol: "φ",       name: "Track Incline",       unit: "deg",   min: 0,   max: 45,   step: 1,    decimals: 0 },
+  { key: "g",       symbol: "g",       name: "Gravity",             unit: "m/s²",  min: 1.60, max: 20.00, step: 0.10, decimals: 2 },
+  { key: "h_stand", symbol: "hₛ",      name: "C-Clamp Stand Height", unit: "m",    min: 0.5, max: 10.0, step: 0.50, decimals: 1 },
+  { key: "h_box",   symbol: "hᵦ",      name: "Base Box Height",      unit: "m",     min: 0.0, max: 25.0, step: 0.50, decimals: 1 },
+  { key: "b_y",     symbol: "bᵧ",      name: "Vertical Air Drag",    unit: "kg/s",  min: 0.00, max: 0.20, step: 0.01, decimals: 2 }
+];
+
+const state = { ...DEFAULTS };
+window.state = state;
+
+const canvas = document.getElementById("simCanvas");
+const ctx = canvas.getContext("2d");
+const controlsGrid = document.getElementById("controlsGrid");
+const formulaInspector = document.getElementById("formulaInspector");
+const launchBtn = document.getElementById("launchBtn");
+const resetBtn = document.getElementById("resetBtn");
+const statusDot = document.getElementById("statusDot");
+const statusText = document.getElementById("statusText");
+const resultOverlay = document.getElementById("resultOverlay");
+const levelSwitcher = document.getElementById("levelSwitcher");
+const levelBadge = document.getElementById("levelBadge");
+const targetReadout = document.getElementById("targetReadout");
+const targetValue = document.getElementById("targetValue");
+const targetTolerance = document.getElementById("targetTolerance");
+const levelButtons = Array.from(document.querySelectorAll(".level-btn"));
+
+const controlEls = {};
+let physics = calculatePhysics(state, activeLevel().walls);
+let view = { scale: 18, originX: 80, groundY: 500, yNeed: 12 };
+let cssW = 1, cssH = 1, pixelRatio = 1;
+let flightToken = 0;
+let flight = { status: "idle", path: [], ball: null, physics: null, collision: null, endTime: 0, startTime: 0, index: 0 };
+
+const fmt = (value, digits = 2) => {
+  if (!Number.isFinite(value)) return "—";
+  const clean = Math.abs(value) < Math.pow(10, -digits) / 2 ? 0 : value;
+  return clean.toFixed(digits);
+};
+
+function findSegmentWallHit(ax, ay, bx, by, walls) {
+  let best = null;
+
+  for (const wall of walls) {
+    const left = wall.x - wall.width / 2;
+    const right = wall.x + wall.width / 2;
+
+    if (bx > ax && ax < left && bx >= left) {
+      const frac = (left - ax) / (bx - ax);
+      const y = ay + (by - ay) * frac;
+      if (y <= wall.height && (!best || frac < best.frac)) {
+        best = { wall, kind: "side", x: left, y, frac };
+      }
+    }
+
+    if (ay > wall.height && by <= wall.height) {
+      const frac = (ay - wall.height) / (ay - by);
+      const x = ax + (bx - ax) * frac;
+      if (x >= left && x <= right && (!best || frac < best.frac)) {
+        best = { wall, kind: "top", x, y: wall.height, frac };
+      }
+    }
+  }
+
+  return best;
+}
+
+function calculatePhysics(s, walls = []) {
+  const rad = s.theta * Math.PI / 180;
+  const phiRad = s.phi * Math.PI / 180;
+
+  const y_0 = s.h_box + s.h_stand;
+
+  const F_g = s.m * s.g;
+  const F_N = s.m * s.g * Math.cos(phiRad);
+  const f_k = s.mu_k * F_N;
+  const F_g_parallel = s.m * s.g * Math.sin(phiRad);
+  const F_resist = f_k + F_g_parallel;
+
+  const U_s = 0.5 * s.k * s.x * s.x;
+  const W_loss = (f_k + F_g_parallel) * s.x;
+  const K_exit = Math.max(0, U_s - W_loss);
+  const v_0 = Math.sqrt((2 * K_exit) / s.m);
+
+  const v_0x = v_0 * Math.cos(rad);
+  const v_0y = v_0 * Math.sin(rad);
+
+  const t_ideal = v_0 <= 1e-12
+    ? 0
+    : (v_0y + Math.sqrt(v_0y * v_0y + 2 * s.g * y_0)) / s.g;
+
+  const y_max = y_0 + (v_0y * v_0y) / (2 * s.g);
+  const dx_ideal = v_0x * t_ideal;
+
+  const dt = PHYSICS_DT;
+  let px = 0;
+  let py = y_0;
+  let vx = v_0x;
+  let vy = v_0y;
+  let t = 0;
+  let numericApex = y_0;
+  let t_total = 0;
+  let dx_actual = 0;
+  let v_fy = 0;
+  let steps = 0;
+  let finalStep = null;
+  let hit = false;
+  let collision = null;
+
+  const path = [{ t: 0, x: 0, y: y_0, vx, vy }];
+
+  for (let i = 0; i < MAX_SIM_STEPS; i++) {
+    const prevT = t;
+    const prevX = px;
+    const prevY = py;
+    const prevVy = vy;
+
+    const F_drag_y = -s.b_y * vy;
+    const a_y = -s.g + F_drag_y / s.m;
+    const a_x = 0;
+
+    vy = vy + a_y * dt;
+    px = px + vx * dt;
+    py = py + vy * dt;
+    t = t + dt;
+    steps = i + 1;
+
+    if (py > numericApex) numericApex = py;
+
+    if (!collision && walls.length) {
+      const wallHit = findSegmentWallHit(prevX, prevY, px, py, walls);
+      if (wallHit) {
+        collision = {
+          wall: wallHit.wall,
+          kind: wallHit.kind,
+          x: wallHit.x,
+          y: wallHit.y,
+          frac: wallHit.frac,
+          t: prevT + wallHit.frac * dt,
+          vx,
+          vy: prevVy + (vy - prevVy) * wallHit.frac
+        };
+      }
+    }
+
+    if (py <= 0) {
+      const denom = prevY - py;
+      let frac = denom > 1e-12 ? prevY / denom : 0;
+      frac = Math.max(0, Math.min(1, frac));
+
+      const hitT = prevT + frac * dt;
+      const hitX = prevX + (px - prevX) * frac;
+      const hitVy = prevVy + (vy - prevVy) * frac;
+
+      path.push({ t: hitT, x: hitX, y: 0, vx, vy: hitVy });
+
+      finalStep = {
+        prevT, prevX, prevY, prevVy,
+        F_drag_y, a_y, a_x,
+        vyNew: vy, pxNew: px, pyNew: py,
+        frac, dt
+      };
+
+      t_total = hitT;
+      dx_actual = hitX;
+      v_fy = hitVy;
+      hit = true;
+      break;
+    }
+
+    path.push({ t, x: px, y: py, vx, vy });
+  }
+
+  if (!hit) {
+    finalStep = {
+      prevT: t, prevX: px, prevY: py, prevVy: vy,
+      F_drag_y: -s.b_y * vy, a_y: -s.g - s.b_y * vy / s.m, a_x: 0,
+      vyNew: vy, pxNew: px, pyNew: py, frac: 0, dt
+    };
+    t_total = t;
+    dx_actual = px;
+    v_fy = vy;
+  }
+
+  const v_fx = v_0x;
+  const v_impact = Math.sqrt(v_fx * v_fx + v_fy * v_fy);
+  const p_0 = s.m * v_0;
+  const p_impact = s.m * v_impact;
+  const impulse = s.m * v_impact;
+
+  const flightEndTime = collision ? collision.t : t_total;
+  let flightPath;
+
+  if (collision) {
+    flightPath = path.filter(pt => pt.t < collision.t - 1e-9);
+    if (!flightPath.length) flightPath.push(path[0]);
+    flightPath.push({
+      t: collision.t,
+      x: collision.x,
+      y: collision.y,
+      vx: collision.vx,
+      vy: collision.vy
+    });
+  } else {
+    flightPath = path;
+  }
+
+  return {
+    rad, phiRad, y_0,
+    F_g, F_N, f_k, F_g_parallel, F_resist,
+    U_s, W_loss, K_exit, v_0,
+    v_0x, v_0y, t_ideal, y_max, dx_ideal,
+    dt, path, flightPath, collision, flightEndTime,
+    numericApex, t_total, dx_actual, v_fy,
+    v_fx, v_impact, p_0, p_impact, impulse,
+    steps, finalStep
+  };
+}
+
+function computeView() {
+  const level = activeLevel();
+  const wallNeed = level.walls.reduce((max, wall) => Math.max(max, wall.height + 4), 0);
+  const yNeed = level.id === 0
+    ? Math.max(10, physics.y_0 + 3.8, Math.min(physics.y_max + 2.5, 30))
+    : Math.max(
+        10,
+        physics.y_0 + 3.8,
+        wallNeed,
+        level.building.height + 2,
+        Math.min(physics.y_max + 2.5, 34)
+      );
+  const xSpan = level.viewSpan;
+  const originX = level.id === 0 ? 80 : 64;
+  const rightPad = level.id === 0 ? 40 : 38;
+  const minScale = level.id === 0 ? 2.5 : 1.4;
+  const scale = Math.max(
+    minScale,
+    Math.min((cssW - originX - rightPad) / xSpan, (cssH - 82) / yNeed, 30)
+  );
+  const groundY = cssH - 44;
+  return { scale, originX, groundY, yNeed, xSpan };
+}
+
+function w2sX(meters) { return view.originX + meters * view.scale; }
+function w2sY(meters) { return view.groundY - meters * view.scale; }
+
+function setStatus(kind, text) {
+  statusDot.className = "status-dot" + (
+    kind === "flying" ? " flying" :
+    kind === "landed" ? " landed" :
+    kind === "blocked" ? " blocked" : ""
+  );
+  statusText.textContent = text;
+  launchBtn.disabled = kind === "flying";
+}
+
+function syncLevelUi() {
+  const level = activeLevel();
+
+  levelBadge.textContent = level.badge;
+  targetValue.textContent = `${level.target.toFixed(1)} m`;
+  targetTolerance.textContent = `(±${level.tolerance.toFixed(1)} m)`;
+  targetValue.style.color = level.accent;
+  targetValue.style.textShadow = `0 0 15px rgba(${level.accentRgb}, 0.24)`;
+  targetReadout.setAttribute(
+    "aria-label",
+    `Goal: ${level.target.toFixed(1)} meters, plus or minus ${level.tolerance.toFixed(1)} meters`
+  );
+
+  levelButtons.forEach((button, index) => {
+    const active = index === activeLevelIndex;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+
+  document.title = `AP Physics 1: Launch Vector — Level ${level.id + 1}`;
+  canvas.setAttribute("aria-label", `${level.name} physics simulation canvas`);
+}
+
+function setLevel(index) {
+  if (!Number.isInteger(index) || index < 0 || index >= LEVELS.length) return;
+
+  activeLevelIndex = index;
+  cancelFlight();
+  syncLevelUi();
+  physics = calculatePhysics(state, activeLevel().walls);
+  renderInspector(physics);
+  draw();
+}
+
+function syncControl(key, reformatNumber = true) {
+  const p = PARAMS.find(item => item.key === key);
+  const el = controlEls[key];
+  if (!p || !el) return;
+  el.range.value = state[key];
+  if (reformatNumber) el.number.value = state[key].toFixed(p.decimals);
+}
+
+function syncAllControls() {
+  PARAMS.forEach(p => syncControl(p.key, true));
+}
+
+function setParam(key, rawValue, source) {
+  const p = PARAMS.find(item => item.key === key);
+  if (!p || !Number.isFinite(rawValue)) return;
+
+  let value = Math.min(p.max, Math.max(p.min, rawValue));
+  const stepped = p.min + Math.round((value - p.min) / p.step) * p.step;
+  value = Math.min(p.max, Math.max(p.min, Number(stepped.toFixed(6))));
+
+  const changed = Math.abs(state[key] - value) > 1e-9;
+  state[key] = value;
+
+  const el = controlEls[key];
+  if (el) {
+    el.range.value = value;
+    if (source !== "number") el.number.value = value.toFixed(p.decimals);
+  }
+
+  if (changed || source === "commit") {
+    cancelFlight();
+    physics = calculatePhysics(state, activeLevel().walls);
+    renderInspector(physics);
+    draw();
+  }
+}
+
+function buildControls() {
+  PARAMS.forEach((p, index) => {
+    const card = document.createElement("div");
+    card.className = "param-card";
+
+    const top = document.createElement("div");
+    top.className = "param-top";
+
+    const identity = document.createElement("div");
+    identity.className = "param-identity";
+
+    const symbol = document.createElement("span");
+    symbol.className = "param-symbol";
+    symbol.textContent = p.symbol;
+
+    const name = document.createElement("span");
+    name.className = "param-name";
+    name.textContent = p.name;
+
+    const unit = document.createElement("span");
+    unit.className = "param-unit";
+    unit.textContent = p.unit;
+
+    identity.append(symbol, name);
+    top.append(identity, unit);
+
+    const inputs = document.createElement("div");
+    inputs.className = "param-inputs";
+
+    const range = document.createElement("input");
+    range.type = "range";
+    range.min = String(p.min);
+    range.max = String(p.max);
+    range.step = String(p.step);
+    range.value = String(state[p.key]);
+    range.setAttribute("aria-label", p.name);
+
+    const number = document.createElement("input");
+    number.type = "number";
+    number.className = "number-input";
+    number.min = String(p.min);
+    number.max = String(p.max);
+    number.step = String(p.step);
+    number.value = state[p.key].toFixed(p.decimals);
+    number.setAttribute("aria-label", p.name + " numeric value");
+
+    controlEls[p.key] = { range, number, card };
+
+    range.addEventListener("input", () => {
+      setParam(p.key, parseFloat(range.value), "range");
+    });
+
+    number.addEventListener("input", () => {
+      if (number.value === "" || number.value === "-") return;
+      const value = parseFloat(number.value);
+      if (Number.isFinite(value)) setParam(p.key, value, "number");
+    });
+
+    number.addEventListener("change", () => {
+      const value = parseFloat(number.value);
+      if (!Number.isFinite(value)) {
+        number.value = state[p.key].toFixed(p.decimals);
+        return;
+      }
+      setParam(p.key, value, "commit");
+      number.value = state[p.key].toFixed(p.decimals);
+    });
+
+    inputs.append(range, number);
+    card.append(top, inputs);
+    controlsGrid.appendChild(card);
+  });
+}
+
+function formulaRow(name, equation, substitution, answer, answerClass = "") {
+  return `<div class="formula-row">
+    <div class="formula-line">
+      <span class="f-name">${name}</span>
+      <span class="f-eq">${equation}</span>
+    </div>
+    <div class="f-sub">${substitution}</div>
+    <div class="f-result ${answerClass}">${answer}</div>
+  </div>`;
+}
+
+function formulaCard(index, title, tag, rows, note = "") {
+  return `<section class="formula-card">
+    <div class="formula-card-head">
+      <span class="card-index">${index}</span>
+      <h2>${title}</h2>
+      <span class="card-tag">${tag}</span>
+    </div>
+    ${rows}
+    ${note ? `<p class="engine-note">${note}</p>` : ""}
+  </section>`;
+}
+
+function renderInspector(p) {
+  const s = state;
+  const fs = p.finalStep;
+  const N = (value, digits = 2) => fmt(value, digits).replace(/-/g, "−");
+
+  const geometry = [
+    formulaRow(
+      "Launch Angle to Radians",
+      "θ<sub>rad</sub> = θ × π / 180",
+      `= (${N(s.theta, 0)}°) × π / 180`,
+      `= ${N(p.rad, 4)} rad`,
+      "blue"
+    ),
+    formulaRow(
+      "Track Incline to Radians",
+      "φ<sub>rad</sub> = φ × π / 180",
+      `= (${N(s.phi, 0)}°) × π / 180`,
+      `= ${N(p.phiRad, 4)} rad`,
+      "blue"
+    ),
+    formulaRow(
+      "Initial Elevation",
+      "y<sub>0</sub> = h<sub>box</sub> + h<sub>stand</sub>",
+      `= (${N(s.h_box, 2)} m) + (${N(s.h_stand, 2)} m)`,
+      `= ${N(p.y_0, 2)} m`,
+      "amber"
+    )
+  ].join("");
+
+  const dynamics = [
+    formulaRow(
+      "Gravitational Force",
+      "F<sub>g</sub> = m g",
+      `= (${N(s.m, 2)} kg)(${N(s.g, 2)} m/s²)`,
+      `= ${N(p.F_g, 2)} N`
+    ),
+    formulaRow(
+      "Normal Force on Track",
+      "F<sub>N</sub> = m g cos φ",
+      `= (${N(s.m, 2)} kg)(${N(s.g, 2)} m/s²)cos(${N(s.phi, 0)}°)`,
+      `= ${N(p.F_N, 2)} N`
+    ),
+    formulaRow(
+      "Kinetic Friction Force",
+      "f<sub>k</sub> = μ<sub>k</sub> F<sub>N</sub>",
+      `= (${N(s.mu_k, 2)})(${N(p.F_N, 2)} N)`,
+      `= ${N(p.f_k, 2)} N`,
+      "crimson"
+    ),
+    formulaRow(
+      "Gravity Along Track",
+      "F<sub>g,∥</sub> = m g sin φ",
+      `= (${N(s.m, 2)} kg)(${N(s.g, 2)} m/s²)sin(${N(s.phi, 0)}°)`,
+      `= ${N(p.F_g_parallel, 2)} N`
+    ),
+    formulaRow(
+      "Net Retarding Force",
+      "F<sub>resist</sub> = f<sub>k</sub> + F<sub>g,∥</sub>",
+      `= (${N(p.f_k, 2)} N) + (${N(p.F_g_parallel, 2)} N)`,
+      `= ${N(p.F_resist, 2)} N`,
+      "crimson"
+    )
+  ].join("");
+
+  const energy = [
+    formulaRow(
+      "Stored Spring Potential Energy",
+      "U<sub>s</sub> = ½ k x²",
+      `= 0.5 × (${N(s.k, 0)} N/m) × (${N(s.x, 2)} m)²`,
+      `= ${N(p.U_s, 2)} J`,
+      "amber"
+    ),
+    formulaRow(
+      "Work Lost on Compression Stroke",
+      "W<sub>loss</sub> = (f<sub>k</sub> + F<sub>g,∥</sub>) x",
+      `= (${N(p.f_k, 2)} N + ${N(p.F_g_parallel, 2)} N)(${N(s.x, 2)} m)`,
+      `= ${N(p.W_loss, 2)} J`,
+      "crimson"
+    ),
+    formulaRow(
+      "Kinetic Energy at Barrel Exit",
+      "K<sub>exit</sub> = max(0, U<sub>s</sub> − W<sub>loss</sub>)",
+      `= max(0, ${N(p.U_s, 2)} J − ${N(p.W_loss, 2)} J)`,
+      `= ${N(p.K_exit, 2)} J`,
+      "amber"
+    ),
+    formulaRow(
+      "Exit Launch Speed",
+      "v<sub>0</sub> = √(2 K<sub>exit</sub> / m)",
+      `= √(2 × ${N(p.K_exit, 2)} J / ${N(s.m, 2)} kg)`,
+      `= ${N(p.v_0, 2)} m/s`,
+      "blue"
+    )
+  ].join("");
+
+  const velocityRows = [
+    formulaRow(
+      "Initial Horizontal Velocity",
+      "v<sub>0x</sub> = v<sub>0</sub> cos θ",
+      `= (${N(p.v_0, 2)} m/s) cos(${N(s.theta, 0)}°)`,
+      `= ${N(p.v_0x, 2)} m/s`,
+      "blue"
+    ),
+    formulaRow(
+      "Initial Vertical Velocity",
+      "v<sub>0y</sub> = v<sub>0</sub> sin θ",
+      `= (${N(p.v_0, 2)} m/s) sin(${N(s.theta, 0)}°)`,
+      `= ${N(p.v_0y, 2)} m/s`,
+      "blue"
+    ),
+    formulaRow(
+      "Analytical Time of Flight",
+      "t<sub>ideal</sub> = (v<sub>0y</sub> + √(v<sub>0y</sub>² + 2 g y<sub>0</sub>)) / g",
+      `= (${N(p.v_0y, 2)} + √(${N(p.v_0y, 2)}² + 2(${N(s.g, 2)})(${N(p.y_0, 2)}))) / ${N(s.g, 2)}`,
+      `= ${N(p.t_ideal, 3)} s`,
+      "amber"
+    ),
+    formulaRow(
+      "Maximum Height",
+      "y<sub>max</sub> = y<sub>0</sub> + v<sub>0y</sub>² / (2 g)",
+      `= ${N(p.y_0, 2)} m + (${N(p.v_0y, 2)} m/s)² / (2 × ${N(s.g, 2)} m/s²)`,
+      `= ${N(p.y_max, 2)} m`,
+      "amber"
+    ),
+    formulaRow(
+      "Analytical Range (b<sub>y</sub> = 0)",
+      "Δx<sub>ideal</sub> = v<sub>0x</sub> t<sub>ideal</sub>",
+      `= (${N(p.v_0x, 2)} m/s)(${N(p.t_ideal, 3)} s)`,
+      `= ${N(p.dx_ideal, 2)} m`,
+      "amber"
+    )
+  ].join("");
+
+  const numericalRows = [
+    formulaRow(
+      "Numerical Vertical Drag",
+      "F<sub>drag,y</sub> = −b<sub>y</sub> v<sub>y</sub>",
+      `= −(${N(s.b_y, 2)} kg/s)(${N(fs.prevVy, 3)} m/s)`,
+      `= ${N(fs.F_drag_y, 2)} N`
+    ),
+    formulaRow(
+      "Net Vertical Acceleration",
+      "a<sub>y</sub> = −g + F<sub>drag,y</sub> / m",
+      `= −(${N(s.g, 2)}) + (${N(fs.F_drag_y, 2)} N) / (${N(s.m, 2)} kg)`,
+      `= ${N(fs.a_y, 3)} m/s²`
+    ),
+    formulaRow(
+      "Horizontal Acceleration",
+      "a<sub>x</sub> = 0",
+      `= 0 m/s²  →  v<sub>x</sub> remains ${N(p.v_0x, 2)} m/s`,
+      `= ${N(fs.a_x, 2)} m/s²`
+    ),
+    formulaRow(
+      "Vertical Velocity Update",
+      "v<sub>y</sub> ← v<sub>y</sub> + a<sub>y</sub> Δt",
+      `= ${N(fs.prevVy, 3)} + (${N(fs.a_y, 3)} m/s²)(0.005 s)`,
+      `= ${N(fs.vyNew, 3)} m/s`,
+      "blue"
+    ),
+    formulaRow(
+      "Horizontal Position Update",
+      "p<sub>x</sub> ← p<sub>x</sub> + v<sub>x</sub> Δt",
+      `= ${N(fs.prevX, 3)} m + (${N(p.v_0x, 2)} m/s)(0.005 s)`,
+      `= ${N(fs.pxNew, 3)} m`
+    ),
+    formulaRow(
+      "Vertical Position Update",
+      "p<sub>y</sub> ← p<sub>y</sub> + v<sub>y</sub> Δt",
+      `= ${N(fs.prevY, 3)} m + (${N(fs.vyNew, 3)} m/s)(0.005 s)`,
+      `= ${N(fs.pyNew, 3)} m`
+    ),
+    formulaRow(
+      "Ground-Crossing Interpolation",
+      "f = p<sub>y,prev</sub> / (p<sub>y,prev</sub> − p<sub>y,new</sub>)",
+      `= ${N(fs.prevY, 3)} / (${N(fs.prevY, 3)} − (${N(fs.pyNew, 3)}))`,
+      `= ${N(fs.frac, 4)}`,
+      "blue"
+    ),
+    formulaRow(
+      "Exact Total Flight Time",
+      "t<sub>total</sub> = t<sub>prev</sub> + f Δt",
+      `= ${N(fs.prevT, 3)} s + (${N(fs.frac, 4)})(0.005 s)`,
+      `= ${N(p.t_total, 3)} s`,
+      "amber"
+    ),
+    formulaRow(
+      "Predicted / Simulated Landing",
+      "Δx<sub>actual</sub> = p<sub>x,prev</sub> + (p<sub>x,new</sub> − p<sub>x,prev</sub>) f",
+      `= ${N(fs.prevX, 3)} + (${N(fs.pxNew, 3)} − ${N(fs.prevX, 3)})(${N(fs.frac, 4)})`,
+      `= ${N(p.dx_actual, 2)} m`,
+      "amber"
+    )
+  ].join("");
+
+  const trajectory = velocityRows + numericalRows;
+  const trajectoryNote = `Euler start: (p<sub>x</sub>, p<sub>y</sub>) = (0.00, ${N(p.y_0, 2)}) m at (v<sub>x</sub>, v<sub>y</sub>) = (${N(p.v_0x, 2)}, ${N(p.v_0y, 2)}) m/s · Δt = 0.005 s · ${p.steps} step${p.steps === 1 ? "" : "s"} executed · numerical apex ${N(p.numericApex, 2)} m. The final step is linearly interpolated to p<sub>y</sub> = 0.`;
+
+  const momentum = [
+    formulaRow(
+      "Initial Launch Momentum",
+      "p<sub>0</sub> = m v<sub>0</sub>",
+      `= (${N(s.m, 2)} kg)(${N(p.v_0, 2)} m/s)`,
+      `= ${N(p.p_0, 2)} kg·m/s`,
+      "blue"
+    ),
+    formulaRow(
+      "Final Horizontal Velocity",
+      "v<sub>fx</sub> = v<sub>0x</sub>",
+      `= ${N(p.v_0x, 2)} m/s`,
+      `= ${N(p.v_fx, 2)} m/s`,
+      "blue"
+    ),
+    formulaRow(
+      "Final Vertical Impact Velocity",
+      "v<sub>fy</sub> = v<sub>y</sub> at p<sub>y</sub> = 0",
+      `= ${N(p.v_fy, 2)} m/s  (downward)`,
+      `= ${N(p.v_fy, 2)} m/s`,
+      "crimson"
+    ),
+    formulaRow(
+      "Impact Speed",
+      "v<sub>impact</sub> = √(v<sub>fx</sub>² + v<sub>fy</sub>²)",
+      `= √((${N(p.v_fx, 2)})² + (${N(p.v_fy, 2)})²)`,
+      `= ${N(p.v_impact, 2)} m/s`,
+      "crimson"
+    ),
+    formulaRow(
+      "Impact Momentum",
+      "p<sub>impact</sub> = m v<sub>impact</sub>",
+      `= (${N(s.m, 2)} kg)(${N(p.v_impact, 2)} m/s)`,
+      `= ${N(p.p_impact, 2)} kg·m/s`,
+      "amber"
+    ),
+    formulaRow(
+      "Impulse on Ground Stop",
+      "J = Δp = m v<sub>impact</sub>",
+      `= (${N(s.m, 2)} kg)(${N(p.v_impact, 2)} m/s)`,
+      `= ${N(p.impulse, 2)} N·s`,
+      "amber"
+    )
+  ].join("");
+
+  formulaInspector.innerHTML =
+    formulaCard("01", "Geometry & Initial Conditions", "Setup", geometry) +
+    formulaCard("02", "Dynamics & Track Forces", "Unit 2", dynamics) +
+    formulaCard("03", "Work–Energy Theorem", "Unit 3", energy) +
+    formulaCard("04", "Kinematics & Projectile Flight", "Unit 1", trajectory, trajectoryNote) +
+    formulaCard("05", "Linear Momentum & Impulse", "Unit 4", momentum);
+}
+
+function drawBackground() {
+  const level = activeLevel();
+  const bg = ctx.createLinearGradient(0, 0, 0, cssH);
+  bg.addColorStop(0, "#0a111d");
+  bg.addColorStop(0.58, "#08101a");
+  bg.addColorStop(1, "#060b12");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, cssW, cssH);
+
+  const targetGlow = ctx.createRadialGradient(
+    w2sX(level.target), view.groundY, 0,
+    w2sX(level.target), view.groundY, Math.max(150, cssW * 0.34)
+  );
+  targetGlow.addColorStop(0, level.glowCenter);
+  targetGlow.addColorStop(0.35, level.glowMid);
+  targetGlow.addColorStop(1, level.glowEnd);
+  ctx.fillStyle = targetGlow;
+  ctx.fillRect(0, 0, cssW, cssH);
+
+  const topGlow = ctx.createRadialGradient(cssW * 0.18, 0, 0, cssW * 0.18, 0, cssW * 0.45);
+  topGlow.addColorStop(0, "rgba(34, 211, 238, 0.04)");
+  topGlow.addColorStop(1, "rgba(34, 211, 238, 0)");
+  ctx.fillStyle = topGlow;
+  ctx.fillRect(0, 0, cssW, cssH);
+}
+
+function drawGrid() {
+  const level = activeLevel();
+  const { scale, originX, groundY, yNeed } = view;
+  const top = Math.max(6, groundY - yNeed * scale);
+  const axisMax = level.viewSpan - 2;
+  const labelMax = Math.floor(axisMax / level.markerStep) * level.markerStep;
+
+  ctx.save();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "rgba(71, 96, 126, 0.18)";
+  ctx.beginPath();
+  for (let x = 0; x <= labelMax; x += level.markerStep) {
+    const sx = w2sX(x);
+    ctx.moveTo(sx, groundY);
+    ctx.lineTo(sx, top);
+  }
+  for (let y = 5; y <= Math.floor(yNeed / 5) * 5; y += 5) {
+    const sy = w2sY(y);
+    ctx.moveTo(originX, sy);
+    ctx.lineTo(w2sX(axisMax), sy);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(88, 116, 150, 0.3)";
+  ctx.beginPath();
+  ctx.moveTo(originX, top);
+  ctx.lineTo(originX, groundY);
+  ctx.moveTo(originX, groundY);
+  ctx.lineTo(w2sX(axisMax), groundY);
+  ctx.stroke();
+
+  const ground = ctx.createLinearGradient(0, groundY, 0, cssH);
+  ground.addColorStop(0, "#0b1520");
+  ground.addColorStop(1, "#060a10");
+  ctx.fillStyle = ground;
+  ctx.fillRect(0, groundY, cssW, cssH - groundY);
+
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.24)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, groundY + 0.5);
+  ctx.lineTo(cssW, groundY + 0.5);
+  ctx.stroke();
+
+  ctx.font = "10px " + "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  ctx.fillStyle = "rgba(141, 160, 184, 0.72)";
+
+  for (let x = 0; x <= labelMax; x += level.markerStep) {
+    const sx = w2sX(x);
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.34)";
+    ctx.beginPath();
+    ctx.moveTo(sx, groundY);
+    ctx.lineTo(sx, groundY + 4);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(141, 160, 184, 0.72)";
+    ctx.fillText(`${x}m`, sx, groundY + 8);
+  }
+
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  ctx.font = "8px " + "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+  ctx.fillStyle = "rgba(100, 125, 153, 0.45)";
+  for (let y = 5; y <= Math.floor(yNeed / 5) * 5; y += 5) {
+    const sy = w2sY(y);
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+    ctx.beginPath();
+    ctx.moveTo(originX - 5, sy);
+    ctx.lineTo(originX, sy);
+    ctx.stroke();
+    ctx.fillText(`${y}m`, originX - 9, sy);
+  }
+
+  ctx.restore();
+}
+
+function drawBrickLab(level) {
+  const TARGET_X = level.target;
+  const scale = view.scale;
+  const buildW = 5.4;
+  const buildH = 4.8;
+  const x = w2sX(TARGET_X - buildW / 2);
+  const y = w2sY(buildH);
+  const w = buildW * scale;
+  const h = buildH * scale;
+
+  if (w < 14 || h < 10) return;
+
+  ctx.save();
+  ctx.shadowColor = "rgba(154, 52, 18, 0.28)";
+  ctx.shadowBlur = 18;
+  const body = ctx.createLinearGradient(x, y, x + w, w2sY(0));
+  body.addColorStop(0, "#9a3412");
+  body.addColorStop(0.5, "#8b2e10");
+  body.addColorStop(1, "#7c2d12");
+  ctx.fillStyle = body;
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+
+  ctx.strokeStyle = "rgba(124, 45, 18, 0.68)";
+  ctx.lineWidth = Math.max(0.7, scale * 0.034);
+  const course = 0.42;
+  for (let by = course; by < buildH; by += course) {
+    const sy = w2sY(by);
+    ctx.beginPath();
+    ctx.moveTo(x, sy);
+    ctx.lineTo(x + w, sy);
+    ctx.stroke();
+  }
+
+  const brickW = 0.9;
+  let row = 0;
+  for (let by = 0; by < buildH; by += course) {
+    const offset = row % 2 === 0 ? 0 : brickW / 2;
+    for (let bx = offset; bx < buildW; bx += brickW) {
+      const syTop = w2sY(by + course);
+      const syBottom = w2sY(by);
+      if (by + course > buildH) continue;
+      ctx.beginPath();
+      ctx.moveTo(w2sX(TARGET_X - buildW / 2 + bx), syTop);
+      ctx.lineTo(w2sX(TARGET_X - buildW / 2 + bx), syBottom);
+      ctx.stroke();
+    }
+    row++;
+  }
+  ctx.restore();
+
+  ctx.strokeStyle = "rgba(53, 18, 8, 0.85)";
+  ctx.lineWidth = Math.max(1, scale * 0.07);
+  ctx.strokeRect(x, y, w, h);
+
+  const winW = 0.58;
+  const winH = 0.74;
+  const colCenters = [1.06, 2.70, 4.34];
+  const rowBottoms = [1.04, 2.40];
+
+  for (let r = 0; r < rowBottoms.length; r++) {
+    for (let c = 0; c < colCenters.length; c++) {
+      const wx = w2sX(TARGET_X - buildW / 2 + colCenters[c] - winW / 2);
+      const wy = w2sY(rowBottoms[r] + winH);
+      const ww = winW * scale;
+      const wh = winH * scale;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(251, 191, 36, 0.85)";
+      ctx.shadowBlur = Math.max(6, scale * 0.42);
+      const wg = ctx.createLinearGradient(wx, wy, wx, wy + wh);
+      wg.addColorStop(0, "#fde68a");
+      wg.addColorStop(0.5, "#fbbf24");
+      wg.addColorStop(1, "#d97706");
+      ctx.fillStyle = wg;
+      ctx.fillRect(wx, wy, ww, wh);
+      ctx.restore();
+
+      ctx.strokeStyle = "rgba(55, 25, 12, 0.92)";
+      ctx.lineWidth = Math.max(1, scale * 0.035);
+      ctx.strokeRect(wx, wy, ww, wh);
+      ctx.beginPath();
+      ctx.moveTo(wx + ww / 2, wy);
+      ctx.lineTo(wx + ww / 2, wy + wh);
+      ctx.moveTo(wx, wy + wh / 2);
+      ctx.lineTo(wx + ww, wy + wh / 2);
+      ctx.stroke();
+    }
+  }
+
+  const roofH = Math.max(3, 0.24 * scale);
+  ctx.fillStyle = "#32170d";
+  ctx.fillRect(x - 3, y - roofH, w + 6, roofH);
+  ctx.strokeStyle = "#5b2a13";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x - 3, y - roofH, w + 6, roofH);
+
+  ctx.fillStyle = "rgba(6, 10, 16, 0.9)";
+  ctx.fillRect(x + w * 0.24, y - roofH - Math.max(7, 0.42 * scale), w * 0.52, Math.max(7, 0.35 * scale));
+  ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+  ctx.strokeRect(x + w * 0.24, y - roofH - Math.max(7, 0.42 * scale), w * 0.52, Math.max(7, 0.35 * scale));
+
+  if (scale > 10) {
+    ctx.font = `700 ${Math.max(6, Math.min(9, scale * 0.45))}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fbbf24";
+    ctx.fillText("BRICK LAB", x + w / 2, y - roofH - Math.max(3.5, 0.21 * scale));
+  }
+}
+
+function drawBuilding() {
+  const level = activeLevel();
+  if (level.building.type === "glass") {
+    drawGlassTower(level);
+  } else if (level.building.type === "fortress") {
+    drawObsidianFortress(level);
+  } else {
+    drawBrickLab(level);
+  }
+}
+
+function drawGlassTower(level) {
+  const scale = view.scale;
+  const buildW = level.building.width;
+  const buildH = level.building.height;
+  const x = w2sX(level.target - buildW / 2);
+  const y = w2sY(buildH);
+  const w = buildW * scale;
+  const h = buildH * scale;
+
+  if (w < 12 || h < 22) return;
+
+  ctx.save();
+  ctx.shadowColor = "rgba(34, 211, 238, 0.3)";
+  ctx.shadowBlur = 22;
+  const body = ctx.createLinearGradient(x, y, x + w, y + h);
+  body.addColorStop(0, "#0f172a");
+  body.addColorStop(0.5, "#172554");
+  body.addColorStop(1, "#0b1220");
+  ctx.fillStyle = body;
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+
+  const floorH = 2.25;
+  for (let floor = 1.2; floor < buildH; floor += floorH) {
+    const sy = w2sY(floor);
+    ctx.strokeStyle = "rgba(30, 58, 138, 0.7)";
+    ctx.lineWidth = Math.max(0.7, scale * 0.035);
+    ctx.beginPath();
+    ctx.moveTo(x, sy);
+    ctx.lineTo(x + w, sy);
+    ctx.stroke();
+  }
+
+  const cols = Math.max(3, Math.floor(buildW / 1.55));
+  const rows = Math.max(5, Math.floor((buildH - 2.4) / 2.0));
+  const margin = 0.55;
+  const gap = 0.3;
+  const winW = (buildW - margin * 2 - gap * (cols - 1)) / cols;
+  const winH = Math.min(1.25, (floorH - gap) * 0.72);
+
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const wx = x + (margin + col * (winW + gap)) * scale;
+      const wy = w2sY(1.9 + row * 2.0 + winH);
+      const ww = Math.max(1, winW * scale);
+      const wh = Math.max(1, winH * scale);
+
+      const lit = ((row * 3 + col * 5) % 7) < 2;
+      const glass = ctx.createLinearGradient(wx, wy, wx + ww, wy + wh);
+      if (lit) {
+        glass.addColorStop(0, "rgba(103, 232, 249, 0.78)");
+        glass.addColorStop(1, "rgba(14, 116, 144, 0.48)");
+      } else {
+        glass.addColorStop(0, "#1e3a8a");
+        glass.addColorStop(0.55, "#172554");
+        glass.addColorStop(1, "#0f172a");
+      }
+      ctx.fillStyle = glass;
+      ctx.fillRect(wx, wy, ww, wh);
+      ctx.strokeStyle = lit ? "rgba(165, 243, 252, 0.72)" : "rgba(34, 211, 238, 0.2)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(wx, wy, ww, wh);
+    }
+  }
+
+  ctx.restore();
+
+  const trimX = [0.08, 0.5, 0.92];
+  trimX.forEach((fraction, index) => {
+    const tx = x + w * fraction;
+    ctx.save();
+    ctx.strokeStyle = index === 1 ? "rgba(103, 232, 249, 0.95)" : "rgba(34, 211, 238, 0.72)";
+    ctx.shadowColor = "rgba(34, 211, 238, 0.95)";
+    ctx.shadowBlur = Math.max(4, scale * 1.1);
+    ctx.lineWidth = Math.max(1, scale * 0.055);
+    ctx.beginPath();
+    ctx.moveTo(tx, y + 2);
+    ctx.lineTo(tx, y + h);
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  ctx.strokeStyle = "rgba(34, 211, 238, 0.78)";
+  ctx.lineWidth = Math.max(1, scale * 0.07);
+  ctx.strokeRect(x, y, w, h);
+
+  const roofH = Math.max(4, 0.36 * scale);
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(x - 2, y - roofH, w + 4, roofH);
+  ctx.strokeStyle = "rgba(34, 211, 238, 0.75)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x - 2, y - roofH, w + 4, roofH);
+
+  const antennaH = Math.max(8, 1.8 * scale);
+  const antennaX = x + w * 0.5;
+  ctx.strokeStyle = "rgba(165, 243, 252, 0.84)";
+  ctx.lineWidth = Math.max(1, scale * 0.045);
+  ctx.beginPath();
+  ctx.moveTo(antennaX, y - roofH);
+  ctx.lineTo(antennaX, y - roofH - antennaH);
+  ctx.stroke();
+  ctx.fillStyle = "#22d3ee";
+  ctx.shadowColor = "rgba(34, 211, 238, 0.95)";
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.arc(antennaX, y - roofH - antennaH, Math.max(1.6, scale * 0.1), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  const coreX = w2sX(level.target);
+  const coreY = w2sY(1.35);
+  const coreR = Math.max(4, Math.min(0.85 * scale, w * 0.24));
+  ctx.save();
+  ctx.translate(coreX, coreY);
+  ctx.scale(1, 0.42);
+  [0.95, 0.62, 0.3].forEach((factor, index) => {
+    ctx.beginPath();
+    ctx.arc(0, 0, coreR * factor, 0, Math.PI * 2);
+    ctx.strokeStyle = index === 2 ? "rgba(207, 250, 254, 0.95)" : "rgba(34, 211, 238, 0.76)";
+    ctx.lineWidth = Math.max(1, 1.8 / 0.42);
+    ctx.stroke();
+  });
+  ctx.fillStyle = "rgba(34, 211, 238, 0.9)";
+  ctx.beginPath();
+  ctx.arc(0, 0, Math.max(1.4, coreR * 0.16), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  if (scale > 3.2) {
+    ctx.font = `700 ${Math.max(6, Math.min(9, scale * 0.5))}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(6, 10, 16, 0.88)";
+    const labelY = y - roofH - antennaH - Math.max(5, scale * 0.5);
+    ctx.strokeText(level.building.label, x + w / 2, labelY);
+    ctx.fillStyle = "#a5f3fc";
+    ctx.fillText(level.building.label, x + w / 2, labelY);
+  }
+}
+
+function drawObsidianFortress(level) {
+  const scale = view.scale;
+  const buildW = level.building.width;
+  const buildH = level.building.height;
+  const x = w2sX(level.target - buildW / 2);
+  const y = w2sY(buildH);
+  const w = buildW * scale;
+  const h = buildH * scale;
+
+  if (w < 12 || h < 22) return;
+
+  ctx.save();
+  ctx.shadowColor = "rgba(245, 158, 11, 0.18)";
+  ctx.shadowBlur = 22;
+  const body = ctx.createLinearGradient(x, y, x + w, y + h);
+  body.addColorStop(0, "#334155");
+  body.addColorStop(0.32, "#1e293b");
+  body.addColorStop(0.72, "#111827");
+  body.addColorStop(1, "#0b1220");
+  ctx.fillStyle = body;
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+
+  const plateH = 2.0;
+  for (let plate = 0; plate < buildH; plate += plateH) {
+    const sy = w2sY(plate);
+    ctx.strokeStyle = "rgba(100, 116, 139, 0.34)";
+    ctx.lineWidth = Math.max(0.7, scale * 0.035);
+    ctx.beginPath();
+    ctx.moveTo(x, sy);
+    ctx.lineTo(x + w, sy);
+    ctx.stroke();
+  }
+
+  const seamCols = 4;
+  for (let col = 1; col < seamCols; col++) {
+    const sx = x + (w * col) / seamCols;
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.72)";
+    ctx.lineWidth = Math.max(0.8, scale * 0.045);
+    ctx.beginPath();
+    ctx.moveTo(sx, y);
+    ctx.lineTo(sx, y + h);
+    ctx.stroke();
+  }
+
+  const riveR = Math.max(1, Math.min(2.2, scale * 0.075));
+  ctx.fillStyle = "rgba(148, 163, 184, 0.42)";
+  for (let row = 0; row < 9; row++) {
+    const sy = y + h * (0.08 + row * 0.1);
+    for (let col = 0; col < 3; col++) {
+      const sx = x + w * (0.16 + col * 0.34);
+      ctx.beginPath();
+      ctx.arc(sx, sy, riveR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.restore();
+
+  const shoulderW = Math.max(5, w * 0.12);
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(x - shoulderW, y + h * 0.3, shoulderW, h * 0.7);
+  ctx.fillRect(x + w, y + h * 0.3, shoulderW, h * 0.7);
+  ctx.strokeStyle = "rgba(245, 158, 11, 0.32)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x - shoulderW, y + h * 0.3, shoulderW, h * 0.7);
+  ctx.strokeRect(x + w, y + h * 0.3, shoulderW, h * 0.7);
+
+  const bandH = Math.max(5, 0.72 * scale);
+  const bandY = w2sY(4.4);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, bandY, w, bandH);
+  ctx.clip();
+  ctx.fillStyle = "rgba(245, 158, 11, 0.16)";
+  ctx.fillRect(x, bandY, w, bandH);
+  ctx.strokeStyle = "rgba(245, 158, 11, 0.82)";
+  ctx.lineWidth = Math.max(2, scale * 0.12);
+  for (let sx = x - bandH; sx < x + w + bandH; sx += Math.max(7, scale * 0.7)) {
+    ctx.beginPath();
+    ctx.moveTo(sx, bandY + bandH);
+    ctx.lineTo(sx + bandH, bandY);
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.strokeStyle = "rgba(245, 158, 11, 0.5)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x, bandY, w, bandH);
+
+  const battlementW = Math.max(5, w / 9);
+  const battlementH = Math.max(5, 0.85 * scale);
+  ctx.fillStyle = "#1e293b";
+  for (let bx = x; bx < x + w - 1; bx += battlementW * 1.6) {
+    ctx.fillRect(bx, y - battlementH, battlementW, battlementH);
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.48)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx, y - battlementH, battlementW, battlementH);
+  }
+
+  ctx.strokeStyle = "rgba(245, 158, 11, 0.74)";
+  ctx.lineWidth = Math.max(1, scale * 0.07);
+  ctx.strokeRect(x, y, w, h);
+
+  const coreX = w2sX(level.target);
+  const coreY = w2sY(2.35);
+  const coreR = Math.max(5, Math.min(1.1 * scale, w * 0.25));
+  ctx.save();
+  ctx.translate(coreX, coreY);
+  ctx.scale(1, 0.48);
+  ctx.shadowColor = "rgba(245, 158, 11, 0.95)";
+  ctx.shadowBlur = Math.max(8, scale);
+  [1.0, 0.7, 0.4].forEach((factor, index) => {
+    ctx.beginPath();
+    ctx.arc(0, 0, coreR * factor, 0, Math.PI * 2);
+    ctx.strokeStyle = index === 2 ? "rgba(254, 243, 199, 0.98)" : "rgba(245, 158, 11, 0.78)";
+    ctx.lineWidth = Math.max(1, 2.4 / 0.48);
+    ctx.stroke();
+  });
+  ctx.fillStyle = "rgba(251, 191, 36, 0.95)";
+  ctx.beginPath();
+  ctx.arc(0, 0, Math.max(1.8, coreR * 0.18), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  if (scale > 3.2) {
+    ctx.font = `700 ${Math.max(6, Math.min(9, scale * 0.5))}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(6, 10, 16, 0.88)";
+    const labelY = y - battlementH - Math.max(5, scale * 0.5);
+    ctx.strokeText(level.building.label, x + w / 2, labelY);
+    ctx.fillStyle = "#fcd34d";
+    ctx.fillText(level.building.label, x + w / 2, labelY);
+  }
+}
+
+function drawTargetZone() {
+  const level = activeLevel();
+  const target = level.target;
+  const tolerance = level.tolerance;
+  const scale = view.scale;
+  const groundY = view.groundY;
+  const x1 = w2sX(target - tolerance);
+  const x2 = w2sX(target + tolerance);
+  const cx = w2sX(target);
+
+  const glow = ctx.createRadialGradient(cx, groundY, 0, cx, groundY, Math.max(55, 2.6 * scale));
+  glow.addColorStop(0, `rgba(${level.accentRgb}, 0.24)`);
+  glow.addColorStop(0.46, `rgba(${level.accentRgb}, 0.08)`);
+  glow.addColorStop(1, `rgba(${level.accentRgb}, 0)`);
+  ctx.fillStyle = glow;
+  ctx.fillRect(cx - 3 * scale, groundY - 3 * scale, 6 * scale, 3 * scale);
+
+  const padH = Math.max(4, 0.18 * scale);
+  const padTop = groundY - padH;
+
+  ctx.save();
+  ctx.shadowColor = `rgba(${level.accentRgb}, 0.34)`;
+  ctx.shadowBlur = 12;
+  const pad = ctx.createLinearGradient(0, padTop, 0, groundY);
+  pad.addColorStop(0, "#4c3c22");
+  pad.addColorStop(0.45, "#2e2a20");
+  pad.addColorStop(1, "#171a1d");
+  ctx.fillStyle = pad;
+  ctx.fillRect(x1, padTop, x2 - x1, padH);
+  ctx.restore();
+
+  ctx.strokeStyle = `rgba(${level.accentRgb}, 0.78)`;
+  ctx.lineWidth = Math.max(1, scale * 0.06);
+  ctx.strokeRect(x1, padTop, x2 - x1, padH);
+
+  ctx.save();
+  ctx.setLineDash([3, 5]);
+  ctx.strokeStyle = `rgba(${level.accentRgb}, 0.3)`;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x1, groundY);
+  ctx.lineTo(x1, w2sY(0.8));
+  ctx.moveTo(x2, groundY);
+  ctx.lineTo(x2, w2sY(0.8));
+  ctx.stroke();
+  ctx.restore();
+
+  const ringCenterY = groundY - Math.max(2, padH * 0.5);
+  const rings = [
+    { radius: 0.74, color: `rgba(${level.accentRgb}, 0.95)`, width: 2.2 },
+    { radius: 0.50, color: `rgba(${level.accentRgb}, 0.62)`, width: 1.5 },
+    { radius: 0.24, color: level.targetRingInner, width: 2.1 }
+  ];
+
+  ctx.save();
+  ctx.translate(cx, ringCenterY);
+  ctx.scale(1, 0.32);
+  ctx.shadowColor = `rgba(${level.accentRgb}, 0.9)`;
+  ctx.shadowBlur = 10;
+  rings.forEach(ring => {
+    ctx.beginPath();
+    ctx.arc(0, 0, ring.radius * scale, 0, Math.PI * 2);
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = ring.width / 0.32;
+    ctx.stroke();
+  });
+  ctx.fillStyle = level.targetFill;
+  ctx.beginPath();
+  ctx.arc(0, 0, Math.max(1.5, 0.1 * scale), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = `rgba(${level.accentRgb}, 0.52)`;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx, padTop);
+  ctx.lineTo(cx, w2sY(0.68));
+  ctx.stroke();
+
+  if (scale > (level.id === 0 ? 7 : 3.1)) {
+    const labelY = w2sY(1.03);
+    ctx.font = `700 ${Math.max(6.5, Math.min(10, scale * 0.52))}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "rgba(6, 10, 16, 0.86)";
+    ctx.strokeText(level.targetLabel, cx, labelY);
+    ctx.fillStyle = level.accentSoft;
+    ctx.fillText(level.targetLabel, cx, labelY);
+  }
+}
+
+function drawWalls() {
+  const level = activeLevel();
+  if (!level.walls.length) return;
+
+  for (const wall of level.walls) {
+    const left = w2sX(wall.x - wall.width / 2);
+    const right = w2sX(wall.x + wall.width / 2);
+    const top = w2sY(wall.height);
+    const bottom = view.groundY;
+    const w = Math.max(4, right - left);
+    const h = Math.max(8, bottom - top);
+    const accent = level.accent;
+
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetX = 3;
+    const concrete = ctx.createLinearGradient(left, 0, left + w, 0);
+    concrete.addColorStop(0, "#475569");
+    concrete.addColorStop(0.28, "#334155");
+    concrete.addColorStop(0.7, "#1e293b");
+    concrete.addColorStop(1, "#111827");
+    ctx.fillStyle = concrete;
+    ctx.fillRect(left, top, w, h);
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, top, w, h);
+    ctx.clip();
+
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+    ctx.lineWidth = Math.max(0.7, view.scale * 0.028);
+    for (let y = 1.1; y < wall.height; y += 1.35) {
+      ctx.beginPath();
+      ctx.moveTo(left, w2sY(y));
+      ctx.lineTo(left + w, w2sY(y));
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = "rgba(226, 232, 240, 0.14)";
+    ctx.lineWidth = Math.max(2, w * 0.24);
+    for (let sx = left - h; sx < left + w + h; sx += Math.max(10, w * 1.35)) {
+      ctx.beginPath();
+      ctx.moveTo(sx, bottom);
+      ctx.lineTo(sx + h, top);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.6)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(left, top, w, h);
+
+    ctx.fillStyle = "rgba(15, 23, 42, 0.96)";
+    ctx.fillRect(left - 2, top - Math.max(3, 0.22 * view.scale), w + 4, Math.max(3, 0.22 * view.scale));
+    ctx.strokeStyle = accent;
+    ctx.globalAlpha = 0.72;
+    ctx.strokeRect(left - 2, top - Math.max(3, 0.22 * view.scale), w + 4, Math.max(3, 0.22 * view.scale));
+    ctx.globalAlpha = 1;
+
+    ctx.strokeStyle = accent;
+    ctx.globalAlpha = 0.34;
+    ctx.lineWidth = Math.max(1, view.scale * 0.045);
+    ctx.beginPath();
+    ctx.moveTo(left, top);
+    ctx.lineTo(left, bottom);
+    ctx.moveTo(right, top);
+    ctx.lineTo(right, bottom);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    const labelText = wall.label;
+    const font = Math.max(7, Math.min(10, view.scale * 0.58));
+    ctx.font = `700 ${font}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    const textWidth = ctx.measureText(labelText).width;
+    let align = "left";
+    let labelX = right + Math.max(8, view.scale * 0.55);
+    if (labelX + textWidth > cssW - 10) {
+      align = "right";
+      labelX = left - Math.max(8, view.scale * 0.55);
+    }
+    const labelY = Math.max(12, top - Math.max(12, font * 1.1));
+    ctx.textAlign = align;
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = "rgba(6, 10, 16, 0.9)";
+    ctx.strokeText(labelText, labelX, labelY);
+    ctx.fillStyle = accent;
+    ctx.fillText(labelText, labelX, labelY);
+
+    ctx.strokeStyle = accent;
+    ctx.globalAlpha = 0.5;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(align === "left" ? right : left, top);
+    ctx.lineTo(align === "left" ? labelX - 4 : labelX + 4, labelY + 3);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawBaseBox() {
+  const s = view.scale;
+  const groundY = view.groundY;
+  const boxW = 2.8;
+  const bx = w2sX(-boxW / 2);
+  const bw = boxW * s;
+  const bottom = groundY;
+  const top = w2sY(state.h_box);
+  const bh = bottom - top;
+
+  if (state.h_box > 0.02) {
+    const grad = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+    grad.addColorStop(0, "#344255");
+    grad.addColorStop(0.12, "#45566c");
+    grad.addColorStop(0.55, "#222d3c");
+    grad.addColorStop(1, "#151d28");
+
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = grad;
+    ctx.fillRect(bx, top, bw, bh);
+    ctx.restore();
+
+    ctx.strokeStyle = "#52657d";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx, top, bw, bh);
+
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.15)";
+    ctx.beginPath();
+    ctx.moveTo(bx + 2, top + 1);
+    ctx.lineTo(bx + 2, bottom - 1);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(11, 17, 25, 0.58)";
+    ctx.lineWidth = 1;
+    for (let level = 0.85; level < state.h_box; level += 0.9) {
+      const sy = w2sY(level);
+      ctx.beginPath();
+      ctx.moveTo(bx, sy);
+      ctx.lineTo(bx + bw, sy);
+      ctx.stroke();
+    }
+
+    const rivetR = Math.max(1, Math.min(2.4, 0.055 * s));
+    ctx.fillStyle = "rgba(148, 163, 184, 0.5)";
+    for (let level = 0.46; level < state.h_box; level += 0.86) {
+      const sy = w2sY(level);
+      [0.2, 0.5, 0.8].forEach(frac => {
+        ctx.beginPath();
+        ctx.arc(bx + bw * frac, sy, rivetR, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    if (bh > 48 && bw > 30) {
+      ctx.save();
+      ctx.translate(bx + bw / 2, top + bh / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.font = `700 ${Math.max(7, Math.min(10, s * 0.46))}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "rgba(148, 163, 184, 0.3)";
+      ctx.fillText("STEEL BASE", 0, 0);
+      ctx.restore();
+    }
+  } else {
+    const footH = Math.max(3, 0.15 * s);
+    ctx.fillStyle = "#2c3848";
+    ctx.fillRect(w2sX(-1.7), groundY - footH, 3.4 * s, footH);
+    ctx.strokeStyle = "#4a5b70";
+    ctx.strokeRect(w2sX(-1.7), groundY - footH, 3.4 * s, footH);
+  }
+
+  const plateTop = state.h_box > 0.02 ? top : groundY - Math.max(3, 0.15 * s);
+  const plateH = Math.max(3, 0.13 * s);
+  const plateGrad = ctx.createLinearGradient(0, plateTop - plateH, 0, plateTop + 2);
+  plateGrad.addColorStop(0, "#6a7d93");
+  plateGrad.addColorStop(1, "#263344");
+  ctx.fillStyle = plateGrad;
+  ctx.fillRect(bx - 3, plateTop - plateH, bw + 6, plateH + 1);
+  ctx.strokeStyle = "#778ba2";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(bx - 3, plateTop - plateH, bw + 6, plateH + 1);
+}
+
+function drawStand() {
+  const s = view.scale;
+  const colWorldX = 0.86;
+  const colW = 0.26;
+  const colLeft = w2sX(colWorldX - colW / 2);
+  const colRight = w2sX(colWorldX + colW / 2);
+  const top = w2sY(physics.y_0);
+  const bottom = w2sY(state.h_box);
+  const w = Math.max(3, colRight - colLeft);
+  const h = Math.max(3, bottom - top);
+
+  const colGrad = ctx.createLinearGradient(colLeft, 0, colRight, 0);
+  colGrad.addColorStop(0, "#344153");
+  colGrad.addColorStop(0.28, "#8394a8");
+  colGrad.addColorStop(0.6, "#3e4c5f");
+  colGrad.addColorStop(1, "#1a2330");
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.38)";
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 4;
+  ctx.fillStyle = colGrad;
+  ctx.fillRect(colLeft, top, w, h);
+  ctx.restore();
+
+  ctx.strokeStyle = "#5d7188";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(colLeft, top, w, h);
+
+  const capW = Math.max(4, 0.34 * s);
+  const capH = Math.max(2, 0.1 * s);
+  ctx.fillStyle = "#71849a";
+  ctx.fillRect(w2sX(colWorldX) - capW / 2, top - capH, capW, capH);
+
+  const pivotX = w2sX(0);
+  const pivotY = w2sY(physics.y_0);
+  const armUpperY = w2sY(physics.y_0 - 0.1);
+  const armLowerY = w2sY(physics.y_0 - 0.78);
+
+  const drawBracket = (x1, y1, x2, y2) => {
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    ctx.strokeStyle = "#0a1119";
+    ctx.lineWidth = Math.max(6, 0.3 * s);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    const bg = ctx.createLinearGradient(x1, y1, x2, y2);
+    bg.addColorStop(0, "#7d8fa5");
+    bg.addColorStop(0.52, "#4a586a");
+    bg.addColorStop(1, "#94a3b8");
+    ctx.strokeStyle = bg;
+    ctx.lineWidth = Math.max(3, 0.16 * s);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.19)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1 - 1);
+    ctx.lineTo(x2, y2 - 1);
+    ctx.stroke();
+  };
+
+  drawBracket(w2sX(colWorldX), armUpperY, pivotX, pivotY);
+  drawBracket(w2sX(colWorldX), armLowerY, pivotX, pivotY);
+
+  const boltR = Math.max(1.6, Math.min(3.2, 0.075 * s));
+  [armUpperY, armLowerY].forEach(y => {
+    ctx.beginPath();
+    ctx.arc(w2sX(colWorldX), y, boltR, 0, Math.PI * 2);
+    ctx.fillStyle = "#0c141f";
+    ctx.fill();
+    ctx.strokeStyle = "#8b9bb0";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+}
+
+function drawSpringLocal(x1, x2, amplitude, coils) {
+  const steps = Math.max(30, coils * 14);
+  ctx.beginPath();
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const x = x1 + (x2 - x1) * t;
+    const y = Math.sin(t * Math.PI * 2 * coils) * amplitude;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.9)";
+  ctx.lineWidth = Math.max(1, view.scale * 0.045);
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(226, 232, 240, 0.22)";
+  ctx.lineWidth = Math.max(0.7, view.scale * 0.018);
+  ctx.stroke();
+}
+
+function drawLauncher() {
+  const s = view.scale;
+  const pivotX = w2sX(0);
+  const pivotY = w2sY(physics.y_0);
+  const rad = physics.rad;
+
+  if (state.theta > 1) {
+    const arcR = Math.max(18, 0.92 * s);
+    ctx.save();
+    ctx.setLineDash([3, 4]);
+    ctx.strokeStyle = "rgba(251, 191, 36, 0.32)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(pivotX, pivotY, arcR, -rad, 0);
+    ctx.stroke();
+    ctx.restore();
+
+    const mid = -rad / 2;
+    ctx.font = `700 ${Math.max(7, Math.min(10, s * 0.46))}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(6, 10, 16, 0.82)";
+    const lx = pivotX + Math.cos(mid) * (arcR + 12);
+    const ly = pivotY + Math.sin(mid) * (arcR + 12);
+    ctx.strokeText(`${state.theta}°`, lx, ly);
+    ctx.fillStyle = "rgba(251, 191, 36, 0.82)";
+    ctx.fillText(`${state.theta}°`, lx, ly);
+  }
+
+  ctx.save();
+  ctx.translate(pivotX, pivotY);
+  ctx.rotate(-rad);
+
+  const L = 2.55 * s;
+  const H = Math.max(8, 0.47 * s);
+  const tail = -0.04 * s;
+
+  const barrelGrad = ctx.createLinearGradient(0, -H / 2, 0, H / 2);
+  barrelGrad.addColorStop(0, "#9aaabd");
+  barrelGrad.addColorStop(0.16, "#586a80");
+  barrelGrad.addColorStop(0.54, "#273341");
+  barrelGrad.addColorStop(0.84, "#48586b");
+  barrelGrad.addColorStop(1, "#111a25");
+
+  ctx.beginPath();
+  ctx.moveTo(tail, -H / 2);
+  ctx.lineTo(L - H * 0.28, -H / 2);
+  ctx.lineTo(L, -H * 0.18);
+  ctx.lineTo(L, H * 0.18);
+  ctx.lineTo(L - H * 0.28, H / 2);
+  ctx.lineTo(tail, H / 2);
+  ctx.closePath();
+  ctx.fillStyle = barrelGrad;
+  ctx.fill();
+  ctx.strokeStyle = "#93a4b8";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.fillStyle = "#04070b";
+  ctx.fillRect(0.14 * s, -H * 0.25, L - 0.3 * s, H * 0.5);
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.15)";
+  ctx.strokeRect(0.14 * s, -H * 0.25, L - 0.3 * s, H * 0.5);
+
+  drawSpringLocal(0.32 * s, 1.46 * s, H * 0.18, state.x > 1.8 ? 7 : 9);
+
+  const bandGrad = ctx.createLinearGradient(0, -H / 2, 0, H / 2);
+  bandGrad.addColorStop(0, "#cbd5e1");
+  bandGrad.addColorStop(0.45, "#64748b");
+  bandGrad.addColorStop(1, "#1e293b");
+  ctx.fillStyle = bandGrad;
+  ctx.fillRect(L - 0.2 * s, -H * 0.32, Math.max(2, 0.07 * s), H * 0.64);
+  ctx.fillRect(0.27 * s, -H * 0.34, Math.max(1.5, 0.045 * s), H * 0.68);
+
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+  ctx.beginPath();
+  ctx.moveTo(tail + 2, -H * 0.34);
+  ctx.lineTo(L - H * 0.36, -H * 0.34);
+  ctx.stroke();
+
+  if (flight.status === "idle") {
+    const ballR = Math.max(4, Math.min(9, 0.27 * s));
+    paintBall(L - 0.43 * s, 0, ballR);
+  }
+
+  ctx.restore();
+
+  ctx.save();
+  ctx.shadowColor = "rgba(251, 191, 36, 0.28)";
+  ctx.shadowBlur = 9;
+  ctx.beginPath();
+  ctx.arc(pivotX, pivotY, Math.max(4, 0.17 * s), 0, Math.PI * 2);
+  ctx.fillStyle = "#101b27";
+  ctx.fill();
+  ctx.strokeStyle = "#9aabbf";
+  ctx.lineWidth = Math.max(1, 0.045 * s);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(pivotX, pivotY, Math.max(1.4, 0.055 * s), 0, Math.PI * 2);
+  ctx.fillStyle = "#fbbf24";
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawTrackInclineGauge() {
+  if (state.phi < 1) return;
+
+  const phiRad = physics.phiRad;
+  const s = view.scale;
+  const R = Math.max(22, Math.min(28, 1.25 * s));
+  const baseLeft = w2sX(state.h_box > 0.02 ? -1.4 : -1.7) - 3;
+  const anchorX = Math.max(8, baseLeft - R - 16);
+  const anchorY = w2sY(state.h_box + 0.28);
+  const endX = anchorX + Math.cos(phiRad) * R;
+  const endY = anchorY - Math.sin(phiRad) * R;
+
+  ctx.save();
+  ctx.lineCap = "round";
+
+  ctx.setLineDash([3, 4]);
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.4)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(anchorX, anchorY);
+  ctx.lineTo(anchorX + R, anchorY);
+  ctx.stroke();
+
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "rgba(6, 10, 16, 0.9)";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(anchorX, anchorY);
+  ctx.lineTo(endX, endY);
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(203, 213, 225, 0.95)";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(anchorX, anchorY);
+  ctx.lineTo(endX, endY);
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(34, 211, 238, 0.62)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(anchorX, anchorY, R * 0.55, -phiRad, 0);
+  ctx.stroke();
+
+  const label = `TRACK φ ${state.phi}°`;
+  ctx.font = `700 ${Math.max(7, Math.min(9, 0.44 * s))}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const labelX = anchorX + R * 0.5;
+  const labelY = anchorY + Math.max(11, R * 0.48);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(6, 10, 16, 0.9)";
+  ctx.strokeText(label, labelX, labelY);
+  ctx.fillStyle = "rgba(203, 213, 225, 0.9)";
+  ctx.fillText(label, labelX, labelY);
+
+  ctx.restore();
+}
+
+function paintBall(cx, cy, r) {
+  if (r <= 0) return;
+  const palette = activeLevel().ball;
+  ctx.save();
+  ctx.shadowColor = palette.glow;
+  ctx.shadowBlur = Math.max(8, r * 1.8);
+
+  const grad = ctx.createRadialGradient(
+    cx - r * 0.38, cy - r * 0.42, Math.max(0.4, r * 0.08),
+    cx, cy, r * 1.04
+  );
+  grad.addColorStop(0, palette.highlight);
+  grad.addColorStop(0.24, palette.mid);
+  grad.addColorStop(0.68, palette.base);
+  grad.addColorStop(1, palette.dark);
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = palette.stroke;
+  ctx.lineWidth = Math.max(1, r * 0.14);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx - r * 0.33, cy - r * 0.36, Math.max(1, r * 0.18), 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawRig() {
+  drawBaseBox();
+  drawStand();
+  drawLauncher();
+  drawTrackInclineGauge();
+}
+
+function drawTrail() {
+  if (!flight.physics || flight.status === "idle") return;
+  const p = flight.physics;
+  const level = activeLevel();
+  const path = flight.path || p.path;
+  if (!path || path.length < 2) return;
+
+  const maxT = flight.status === "landed"
+    ? p.t_total + 1e-9
+    : flight.status === "blocked"
+      ? flight.endTime + 1e-9
+      : (flight.ball ? flight.ball.t : 0);
+
+  if (maxT <= 0) return;
+
+  ctx.save();
+  ctx.strokeStyle = level.ball.trail;
+  ctx.lineWidth = 2;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.setLineDash([1.2, 5.2]);
+  ctx.shadowColor = level.ball.trailGlow;
+  ctx.shadowBlur = 5;
+
+  const stride = Math.max(1, Math.floor(path.length / 1400));
+  let started = false;
+
+  ctx.beginPath();
+  for (let i = 0; i < path.length; i += stride) {
+    const pt = path[i];
+    if (pt.t > maxT) break;
+    const sx = w2sX(pt.x);
+    const sy = w2sY(pt.y);
+    if (!started) {
+      ctx.moveTo(sx, sy);
+      started = true;
+    } else {
+      ctx.lineTo(sx, sy);
+    }
+  }
+
+  if (flight.status === "flying" && flight.ball) {
+    ctx.lineTo(w2sX(flight.ball.x), w2sY(flight.ball.y));
+  } else if (flight.status === "landed") {
+    ctx.lineTo(w2sX(p.dx_actual), w2sY(0));
+  } else if (flight.status === "blocked" && flight.collision) {
+    ctx.lineTo(w2sX(flight.collision.x), w2sY(flight.collision.y));
+  }
+
+  if (started) ctx.stroke();
+  ctx.restore();
+
+  if (flight.status === "landed") {
+    const hit = Math.abs(p.dx_actual - level.target) <= level.tolerance;
+    const ix = w2sX(p.dx_actual);
+    const iy = view.groundY - 2;
+    const color = hit ? level.ball.impactHit : level.ball.impactMiss;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 10;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(ix, iy, Math.max(8, 0.34 * view.scale), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 0.45;
+    ctx.beginPath();
+    ctx.arc(ix, iy, Math.max(14, 0.62 * view.scale), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawVelocityVectors(x, y, vx, vy) {
+  const pxPer = Math.min(4.2, Math.max(1.4, view.scale * 0.2));
+  const maxLen = Math.min(135, Math.max(62, view.scale * 8));
+  const N = (value, digits = 1) => fmt(value, digits).replace(/-/g, "−");
+
+  const arrow = (dx, dy, color, label, value, axis) => {
+    const rawLength = Math.hypot(dx, dy);
+    if (rawLength < 0.3) return;
+
+    const factor = Math.min(1, maxLen / rawLength);
+    const ex = x + dx * factor;
+    const ey = y + dy * factor;
+    const angle = Math.atan2(ey - y, ex - x);
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2;
+    ctx.lineCap = "round";
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 7;
+
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+
+    const head = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(
+      ex - head * Math.cos(angle - 0.46),
+      ey - head * Math.sin(angle - 0.46)
+    );
+    ctx.lineTo(
+      ex - head * Math.cos(angle + 0.46),
+      ey - head * Math.sin(angle + 0.46)
+    );
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    let tx = ex + 6;
+    let ty = ey - 7;
+    let align = "left";
+    if (axis === "vertical") {
+      tx = ex + 7;
+      ty = ey + (dy < 0 ? -5 : 7);
+    } else if (dx < 0) {
+      tx = ex - 6;
+      align = "right";
+    }
+
+    const text = `${label} ${N(value, 1)}`;
+    ctx.font = "700 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+    ctx.textAlign = align;
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = "rgba(6, 11, 18, 0.9)";
+    ctx.strokeText(text, tx, ty);
+    ctx.fillStyle = color;
+    ctx.fillText(text, tx, ty);
+    ctx.restore();
+  };
+
+  arrow(vx * pxPer, 0, "#38bdf8", "vx", vx, "horizontal");
+  arrow(0, -vy * pxPer, "#34d399", "vy", vy, "vertical");
+}
+
+function drawProjectileScene() {
+  if (
+    flight.status !== "flying" &&
+    flight.status !== "landed" &&
+    flight.status !== "blocked"
+  ) return;
+
+  const ball = flight.ball;
+  if (!ball) return;
+
+  const sx = w2sX(ball.x);
+  const r = Math.max(5, Math.min(10, 0.3 * view.scale));
+  let sy = w2sY(ball.y);
+  if (flight.status === "landed") sy = view.groundY - r * 0.72;
+
+  paintBall(sx, sy, r);
+  if (flight.status === "flying") {
+    drawVelocityVectors(sx, sy, ball.vx, ball.vy);
+  }
+}
+
+function drawImpactSpark() {
+  if (flight.status !== "blocked" || !flight.collision) return;
+
+  const level = activeLevel();
+  const sx = w2sX(flight.collision.x);
+  const sy = w2sY(flight.collision.y);
+  const base = Math.max(7, Math.min(22, view.scale * 0.85));
+
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.strokeStyle = level.accent;
+  ctx.fillStyle = level.accentSoft;
+  ctx.shadowColor = level.accent;
+  ctx.shadowBlur = 14;
+  ctx.lineWidth = 1.7;
+
+  [0.55, 1.0, 1.55].forEach((factor, index) => {
+    ctx.globalAlpha = 0.95 - index * 0.22;
+    ctx.beginPath();
+    ctx.arc(0, 0, base * factor, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+
+  ctx.globalAlpha = 0.82;
+  ctx.lineWidth = 1.4;
+  for (let i = 0; i < 8; i++) {
+    const angle = i * Math.PI / 4;
+    const inner = base * 0.38;
+    const outer = base * (i % 2 === 0 ? 1.5 : 1.15);
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
+    ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
+    ctx.stroke();
+  }
+
+  ctx.globalAlpha = 0.95;
+  ctx.beginPath();
+  ctx.arc(0, 0, Math.max(1.7, base * 0.16), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function draw() {
+  if (!cssW || !cssH) return;
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+  view = computeView();
+
+  drawBackground();
+  drawGrid();
+  drawBuilding();
+  drawTargetZone();
+  drawWalls();
+  drawRig();
+  drawTrail();
+  drawProjectileScene();
+  drawImpactSpark();
+}
+
+function hideResult() {
+  resultOverlay.hidden = true;
+  resultOverlay.innerHTML = "";
+}
+
+function cancelFlight() {
+  flightToken++;
+  flight = {
+    status: "idle",
+    path: [],
+    ball: null,
+    physics: null,
+    collision: null,
+    endTime: 0,
+    startTime: 0,
+    index: 0
+  };
+  hideResult();
+  setStatus("idle", "READY TO LAUNCH");
+  launchBtn.disabled = false;
+}
+
+function showBlockedResult(p, collision) {
+  const level = activeLevel();
+  const wall = collision.wall;
+  const needed = Math.max(0, wall.height - collision.y);
+  const detail = needed > 0.005
+    ? `${fmt(needed, 2)} m below the clearance line`
+    : "at the wall's top edge";
+
+  resultOverlay.innerHTML = `<div class="result-banner blocked">
+    <div class="result-kicker">OBSTACLE COLLISION</div>
+    <h2>BLOCKED BY OBSTACLE WALL!</h2>
+    <p class="result-copy">The projectile struck the ${fmt(wall.height, 1)} m barrier ${detail} at x = ${fmt(wall.x, 1)} m. Raise the trajectory before this wall or reduce the launch distance.</p>
+    <div class="result-grid">
+      <div class="result-stat"><span>Wall Distance</span><strong>${fmt(wall.x, 1)} m</strong></div>
+      <div class="result-stat"><span>Wall Height</span><strong>${fmt(wall.height, 1)} m</strong></div>
+      <div class="result-stat"><span>Ball Height at Wall</span><strong>${fmt(collision.y, 2)} m</strong></div>
+      <div class="result-stat"><span>Needed Higher</span><strong>${fmt(needed, 2)} m</strong></div>
+    </div>
+    <div class="result-actions">
+      <span class="result-tolerance">Impact x: ${fmt(collision.x, 2)} m<br>Wall span: ${fmt(wall.x - wall.width / 2, 1)} m to ${fmt(wall.x + wall.width / 2, 1)} m</span>
+      <div class="result-btn-group">
+        <button class="retry-btn" type="button" data-retry>TRY AGAIN</button>
+      </div>
+    </div>
+  </div>`;
+
+  resultOverlay.hidden = false;
+}
+
+function showResult(p, collision = null) {
+  if (collision) {
+    showBlockedResult(p, collision);
+    return;
+  }
+
+  const level = activeLevel();
+  const delta = Math.abs(p.dx_actual - level.target);
+  const hit = delta <= level.tolerance;
+  const short = p.dx_actual < level.target;
+  const missText = short
+    ? `SHORT BY ${fmt(delta, 2)} m`
+    : `OVERSHOT BY ${fmt(delta, 2)} m`;
+  const isFinal = activeLevelIndex === LEVELS.length - 1;
+  const title = hit
+    ? (isFinal ? "ALL LEVELS COMPLETE" : `DIRECT HIT! Level ${level.id + 1} Complete`)
+    : "MISSED TARGET";
+  const kicker = hit
+    ? (isFinal ? "LAB COMPLETE" : "TARGET ACQUIRED")
+    : (short ? "SHOT FELL SHORT" : "SHOT OVERSHOT");
+  const copy = hit
+    ? level.winCopy
+    : "The projectile missed the glowing target pad. Tune the launch parameters and fire again.";
+  const nextButton = hit && !isFinal
+    ? `<button class="next-btn" type="button" data-next>NEXT LEVEL -></button>`
+    : "";
+  const restartButton = hit && isFinal
+    ? `<button class="next-btn" type="button" data-restart>RESTART LAB</button>`
+    : "";
+
+  resultOverlay.innerHTML = `<div class="result-banner ${hit ? "hit" : "miss"}">
+    <div class="result-kicker">${kicker}</div>
+    <h2>${title}</h2>
+    <p class="result-copy">${copy}</p>
+    <div class="result-grid">
+      <div class="result-stat"><span>Target</span><strong>${fmt(level.target, 1)} m ±${fmt(level.tolerance, 1)} m</strong></div>
+      <div class="result-stat"><span>Actual Landing</span><strong>${fmt(p.dx_actual, 2)} m</strong></div>
+      <div class="result-stat"><span>${hit ? "Deviation" : "Error"}</span><strong>${hit ? fmt(delta, 2) + " m" : missText}</strong></div>
+      <div class="result-stat"><span>Impact Momentum</span><strong>${fmt(p.p_impact, 2)} kg·m/s</strong></div>
+    </div>
+    <div class="result-actions">
+      <span class="result-tolerance">Target window: ${fmt(level.target - level.tolerance, 1)} m to ${fmt(level.target + level.tolerance, 1)} m<br>Numerical landing: ${fmt(p.dx_actual, 2)} m</span>
+      <div class="result-btn-group">
+        ${nextButton}
+        ${restartButton}
+        <button class="retry-btn" type="button" data-retry>${hit ? "NEW ATTEMPT" : "TRY AGAIN"}</button>
+      </div>
+    </div>
+  </div>`;
+
+  resultOverlay.hidden = false;
+}
+
+function stepFlight(now, token) {
+  if (token !== flightToken || flight.status !== "flying") return;
+
+  const p = flight.physics;
+  const elapsed = (now - flight.startTime) / 1000;
+
+  if (elapsed >= flight.endTime) {
+    flight.index = Math.max(0, flight.path.length - 1);
+
+    if (flight.collision) {
+      const collision = flight.collision;
+      flight.ball = {
+        x: collision.x,
+        y: collision.y,
+        vx: collision.vx,
+        vy: collision.vy,
+        t: collision.t
+      };
+      flight.status = "blocked";
+      setStatus("blocked", "OBSTACLE IMPACT");
+      launchBtn.disabled = false;
+      draw();
+
+      window.setTimeout(() => {
+        if (token === flightToken && flight.status === "blocked") {
+          showResult(p, collision);
+        }
+      }, 420);
+      return;
+    }
+
+    flight.ball = {
+      x: p.dx_actual,
+      y: 0,
+      vx: p.v_fx,
+      vy: p.v_fy,
+      t: p.t_total
+    };
+    flight.status = "landed";
+    setStatus("landed", "IMPACT RECORDED");
+    launchBtn.disabled = false;
+    showResult(p);
+    draw();
+    return;
+  }
+
+  const path = flight.path;
+  let index = flight.index;
+  while (index < path.length - 2 && path[index + 1].t <= elapsed) index++;
+  flight.index = index;
+
+  const a = path[index];
+  const b = path[Math.min(index + 1, path.length - 1)];
+  const span = b.t - a.t;
+  const u = span > 1e-9 ? Math.min(1, Math.max(0, (elapsed - a.t) / span)) : 0;
+
+  flight.ball = {
+    x: a.x + (b.x - a.x) * u,
+    y: a.y + (b.y - a.y) * u,
+    vx: a.vx + (b.vx - a.vx) * u,
+    vy: a.vy + (b.vy - a.vy) * u,
+    t: elapsed
+  };
+
+  draw();
+  requestAnimationFrame(t => stepFlight(t, token));
+}
+
+function launch() {
+  cancelFlight();
+  physics = calculatePhysics(state, activeLevel().walls);
+  renderInspector(physics);
+
+  const token = ++flightToken;
+  flight = {
+    status: "flying",
+    path: physics.flightPath,
+    ball: { x: 0, y: physics.y_0, vx: physics.v_0x, vy: physics.v_0y, t: 0 },
+    physics,
+    collision: physics.collision,
+    endTime: physics.flightEndTime,
+    startTime: performance.now(),
+    index: 0
+  };
+
+  hideResult();
+  setStatus("flying", "TRAJECTORY LIVE");
+  launchBtn.disabled = true;
+  draw();
+  requestAnimationFrame(t => stepFlight(t, token));
+}
+
+function resetAll() {
+  Object.assign(state, DEFAULTS);
+  syncAllControls();
+  cancelFlight();
+  physics = calculatePhysics(state, activeLevel().walls);
+  renderInspector(physics);
+  draw();
+}
+
+let resizeScheduled = false;
+function resizeCanvas() {
+  resizeScheduled = false;
+  const panel = document.getElementById("canvasPanel");
+  const rect = panel.getBoundingClientRect();
+  const w = Math.max(1, Math.floor(rect.width));
+  const h = Math.max(1, Math.floor(rect.height));
+  const dpr = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
+  const targetW = Math.max(1, Math.floor(w * dpr));
+  const targetH = Math.max(1, Math.floor(h * dpr));
+
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+
+  cssW = w;
+  cssH = h;
+  pixelRatio = dpr;
+  draw();
+}
+
+function scheduleResize() {
+  if (resizeScheduled) return;
+  resizeScheduled = true;
+  requestAnimationFrame(resizeCanvas);
+}
+
+launchBtn.addEventListener("click", launch);
+resetBtn.addEventListener("click", resetAll);
+
+levelSwitcher.addEventListener("click", event => {
+  const button = event.target.closest(".level-btn");
+  if (!button) return;
+  setLevel(Number(button.dataset.level));
+});
+
+resultOverlay.addEventListener("click", event => {
+  const retry = event.target.closest("[data-retry]");
+  if (retry) {
+    cancelFlight();
+    draw();
+    return;
+  }
+
+  const next = event.target.closest("[data-next]");
+  if (next) {
+    setLevel(activeLevelIndex + 1);
+    return;
+  }
+
+  const restart = event.target.closest("[data-restart]");
+  if (restart) {
+    setLevel(0);
+  }
+});
+
+buildControls();
+syncAllControls();
+setLevel(0);
+
+if ("ResizeObserver" in window) {
+  const observer = new ResizeObserver(scheduleResize);
+  observer.observe(document.getElementById("canvasPanel"));
+}
+window.addEventListener("resize", scheduleResize);
+resizeCanvas();
+</script>
+</body>
+</html>
