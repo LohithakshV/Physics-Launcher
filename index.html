@@ -6,19 +6,20 @@
 <title>AP Physics 1: Launch Vector — Level 1</title>
 <style>
   :root {
-    --bg: #0b0f17;
-    --panel: #131a26;
-    --border: #233044;
-    --text: #e5e7eb;
-    --muted: #7c8da6;
-    --emerald: #10b981;
-    --emerald-soft: #34d399;
-    --cyan: #22d3ee;
-    --amber: #fbbf24;
-    --crimson: #ef4444;
-    --blue: #38bdf8;
+    --bg: #bae6fd;
+    --panel: #fffbeb;
+    --border: #1e293b;
+    --text: #1e293b;
+    --muted: #64748b;
+    --emerald: #16a34a;
+    --emerald-soft: #22c55e;
+    --cyan: #0284c7;
+    --amber: #d97706;
+    --crimson: #dc2626;
+    --blue: #0284c7;
+    --ink: #1e293b;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --sans: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
   }
 
   * { box-sizing: border-box; }
@@ -419,6 +420,10 @@
     grid-template-columns: repeat(5, minmax(142px, 1fr));
     grid-template-rows: repeat(2, minmax(54px, 1fr));
     gap: 7px;
+  }
+
+  .controls-grid .param-card:last-child {
+    grid-column: span 2;
   }
 
   .param-card {
@@ -977,6 +982,415 @@
     .inspector-head { padding: 10px 13px 9px; }
     .inspector-head h1 { font-size: 12px; }
   }
+
+  html, body { background: #bae6fd; color: var(--ink); }
+
+  #app {
+    background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 58%, #dcfce7 100%);
+  }
+
+  .topbar {
+    background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+    border-bottom: 3px solid #92400e;
+    box-shadow: 0 4px 0 rgba(120, 53, 15, 0.16);
+  }
+
+  .topbar::after {
+    bottom: -3px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #f59e0b, #16a34a, #0ea5e9, transparent);
+    opacity: 0.82;
+  }
+
+  .app-title { color: #422006; text-shadow: 0 1px 0 #fff7ed; }
+  .app-subtitle { color: #92400e; }
+
+  .level-badge {
+    border: 2px solid #0369a1;
+    background: #f0f9ff;
+    color: #075985;
+    box-shadow: 0 2px 0 #bae6fd;
+  }
+
+  .level-switcher {
+    border: 2px solid #92400e;
+    background: #fffbeb;
+    box-shadow: inset 0 1px 0 #fff, 0 2px 0 rgba(120, 53, 15, 0.18);
+  }
+
+  .level-btn { color: #92400e; }
+  .level-btn:hover { color: #422006; background: #fef3c7; }
+
+  .level-btn.active {
+    color: #052e16;
+    background: #34d399;
+    border-color: #166534;
+    box-shadow: 0 2px 0 #166534;
+  }
+
+  .level-btn[data-level="2"].active {
+    color: #451a03;
+    background: #fbbf24;
+    border-color: #92400e;
+    box-shadow: 0 2px 0 #92400e;
+  }
+
+  .target-readout {
+    border: 2px solid #1e293b;
+    background: #fffbeb;
+    color: #475569;
+    box-shadow: 0 3px 0 #cbd5e1;
+  }
+
+  .target-readout .goal-label { color: #64748b; }
+  .target-readout strong { color: #b45309; text-shadow: none; }
+
+  .action-btn.reset {
+    background: #e7e5e4;
+    border: 2px solid #57534e;
+    color: #292524;
+    box-shadow: 0 3px 0 #a8a29e;
+  }
+
+  .action-btn.reset:hover {
+    background: #f5f5f4;
+    box-shadow: 0 4px 0 #a8a29e;
+  }
+
+  #launchBtn {
+    position: relative;
+    height: 46px;
+    min-width: 112px;
+    padding: 0 24px 4px;
+    border: 3px solid #7f1d1d;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #f87171 0%, #ef4444 28%, #dc2626 62%, #991b1b 100%);
+    color: #fff7ed;
+    font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.13em;
+    text-shadow: 0 2px 0 #7f1d1d, 0 0 12px rgba(255, 255, 255, 0.22);
+    box-shadow:
+      inset 0 3px 0 rgba(255, 255, 255, 0.32),
+      inset 0 -6px 0 rgba(127, 29, 29, 0.45),
+      0 6px 0 #7f1d1d,
+      0 10px 16px rgba(127, 29, 29, 0.28);
+  }
+
+  #launchBtn::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 6px;
+    height: 7px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.05));
+    pointer-events: none;
+  }
+
+  #launchBtn:hover {
+    background: linear-gradient(180deg, #fca5a5 0%, #f87171 28%, #ef4444 62%, #b91c1c 100%);
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 3px 0 rgba(255, 255, 255, 0.38),
+      inset 0 -6px 0 rgba(127, 29, 29, 0.42),
+      0 7px 0 #7f1d1d,
+      0 12px 20px rgba(127, 29, 29, 0.32);
+  }
+
+  #launchBtn:active {
+    transform: translateY(4px);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -3px 0 rgba(127, 29, 29, 0.55),
+      0 2px 0 #7f1d1d,
+      0 4px 8px rgba(127, 29, 29, 0.24);
+  }
+
+  #launchBtn:disabled {
+    cursor: wait;
+    opacity: 0.62;
+    transform: translateY(3px);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), 0 2px 0 #7f1d1d;
+  }
+
+  #launchBtn:focus-visible { outline: 3px solid #fbbf24; outline-offset: 3px; }
+
+  .left-column {
+    border-right: 3px solid #92400e;
+    background: #bae6fd;
+  }
+
+  .canvas-panel { background: #bae6fd; }
+
+  .canvas-hud,
+  .canvas-legend {
+    border: 2px solid #1e293b;
+    background: rgba(255, 251, 235, 0.93);
+    color: #334155;
+    box-shadow: 0 3px 0 rgba(30, 41, 59, 0.16);
+  }
+
+  .controls-panel {
+    background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+    border-top: 3px solid #92400e;
+  }
+
+  .controls-head {
+    background: #fffbeb;
+    border-bottom: 2px solid #d6b26b;
+  }
+
+  .controls-head h2 { color: #78350f; }
+  .controls-hint { color: #a16207; }
+
+  .param-card {
+    border: 2px solid #1e293b;
+    background: #fffbeb;
+    box-shadow: 0 3px 0 #d6d3d1;
+  }
+
+  .param-symbol { color: #0f172a; }
+  .param-name { color: #64748b; }
+  .param-unit { color: #92400e; }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 5px;
+    background: linear-gradient(90deg, #86efac, #e7e5e4);
+    border: 1px solid #a8a29e;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    background: #fbbf24;
+    border: 2px solid #92400e;
+    box-shadow: 0 1px 0 #78350f;
+  }
+
+  input[type="range"]::-moz-range-track {
+    height: 5px;
+    background: linear-gradient(90deg, #86efac, #e7e5e4);
+    border: 1px solid #a8a29e;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    background: #fbbf24;
+    border: 2px solid #92400e;
+    box-shadow: 0 1px 0 #78350f;
+  }
+
+  input[type="range"]:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+  }
+
+  .number-input {
+    border: 2px solid #a8a29e;
+    background: #fffdf5;
+    color: #0f172a;
+  }
+
+  .number-input:focus {
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+  }
+
+  .inspector-panel {
+    background-color: #fffdf5;
+    background-image:
+      linear-gradient(90deg, transparent 0 22px, rgba(220, 38, 38, 0.17) 22px 23px, transparent 23px),
+      repeating-linear-gradient(180deg, transparent 0 23px, rgba(14, 116, 144, 0.075) 23px 24px);
+    scrollbar-color: #d6b26b #fef3c7;
+  }
+
+  .inspector-panel::-webkit-scrollbar-thumb,
+  .controls-scroll::-webkit-scrollbar-thumb {
+    background: #d6b26b;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .inspector-head {
+    border-bottom: 2px solid #d6b26b;
+    background: rgba(255, 251, 235, 0.97);
+    box-shadow: 0 3px 0 rgba(146, 64, 14, 0.08);
+  }
+
+  .inspector-eyebrow { color: #92400e; }
+
+  .live-pill {
+    border: 1px solid #16a34a;
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .live-pill::before {
+    background: #16a34a;
+    box-shadow: 0 0 7px rgba(22, 163, 74, 0.55);
+  }
+
+  .inspector-head h1 {
+    color: #422006;
+    font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .inspector-subtitle { color: #64748b; }
+
+  .inspector-body {
+    padding: 13px 13px 28px 30px;
+  }
+
+  .formula-card {
+    border: 2px solid #1e293b;
+    border-radius: 8px;
+    background: #fffef8;
+    box-shadow: 0 3px 0 #cbd5e1;
+  }
+
+  .formula-card-head {
+    border-bottom: 2px solid #cbd5e1;
+    background: linear-gradient(90deg, #e0f2fe, #fef9c3);
+  }
+
+  .card-index {
+    border: 2px solid #1e293b;
+    border-radius: 5px;
+    background: #0ea5e9;
+    color: #fff;
+  }
+
+  .formula-card-head h2 { color: #1e293b; }
+  .card-tag { color: #0369a1; }
+  .formula-row { border-bottom: 1px dashed #cbd5e1; }
+  .f-name { color: #475569; }
+  .f-eq { color: #0f172a; }
+  .f-sub { color: #64748b; }
+  .f-result { color: #047857; text-shadow: none; }
+  .f-result.amber { color: #b45309; }
+  .f-result.blue { color: #0369a1; }
+  .f-result.crimson { color: #b91c1c; }
+
+  .engine-note {
+    border-top: 1px dashed #cbd5e1;
+    background: #fffbeb;
+    color: #64748b;
+  }
+
+  .result-overlay {
+    background: rgba(186, 230, 253, 0.72);
+    backdrop-filter: blur(5px);
+  }
+
+  .result-banner {
+    border: 3px solid #1e293b;
+    background: linear-gradient(180deg, #fffef8, #fffbeb);
+    box-shadow: 0 8px 0 #cbd5e1, 0 24px 60px rgba(30, 41, 59, 0.25);
+  }
+
+  .result-banner.miss {
+    border-color: #7f1d1d;
+    background: linear-gradient(180deg, #fff1f2, #ffe4e6);
+  }
+
+  .result-banner.blocked {
+    border-color: #92400e;
+    background: linear-gradient(180deg, #fffbeb, #fef3c7);
+  }
+
+  .result-kicker { color: #166534; }
+  .result-banner.miss .result-kicker { color: #b91c1c; }
+  .result-banner.blocked .result-kicker { color: #b45309; }
+  .result-banner h2 { color: #1e293b; }
+  .result-banner.miss h2 { color: #7f1d1d; }
+  .result-banner.blocked h2 { color: #78350f; }
+  .result-copy { color: #475569; }
+
+  .result-stat {
+    border: 2px solid #cbd5e1;
+    background: #fff;
+  }
+
+  .result-stat span { color: #64748b; }
+  .result-stat strong { color: #166534; }
+  .result-banner.miss .result-stat strong { color: #b91c1c; }
+  .result-banner.blocked .result-stat strong { color: #b45309; }
+  .result-tolerance { color: #64748b; }
+
+  .retry-btn {
+    border: 2px solid #166534;
+    background: #dcfce7;
+    color: #166534;
+    box-shadow: 0 3px 0 #86efac;
+  }
+
+  .retry-btn:hover { background: #bbf7d0; }
+
+  .result-banner.miss .retry-btn {
+    border-color: #b91c1c;
+    background: #ffe4e6;
+    color: #b91c1c;
+    box-shadow: 0 3px 0 #fecaca;
+  }
+
+  .result-banner.miss .retry-btn:hover { background: #fecdd3; }
+
+  .result-banner.blocked .retry-btn {
+    border-color: #b45309;
+    background: #fef3c7;
+    color: #92400e;
+    box-shadow: 0 3px 0 #fcd34d;
+  }
+
+  .result-banner.blocked .retry-btn:hover { background: #fde68a; }
+
+  .next-btn {
+    border: 2px solid #075985;
+    background: #e0f2fe;
+    color: #075985;
+    box-shadow: 0 3px 0 #bae6fd;
+  }
+
+  .next-btn:hover { background: #bae6fd; }
+
+  @media (max-width: 900px) {
+    .app-title { font-size: 12px; letter-spacing: 0.05em; }
+    .app-subtitle { font-size: 7px; letter-spacing: 0.1em; }
+    .topbar { gap: 5px; padding: 0 8px; }
+    .level-switcher { gap: 2px; padding: 2px; }
+    .level-btn { padding: 0 4px; font-size: 6.5px; }
+    .target-readout { padding: 4px 6px; }
+    .target-readout strong { font-size: 11px; }
+    #launchBtn {
+      height: 42px;
+      min-width: 92px;
+      padding: 0 14px 3px;
+      font-size: 13px;
+      border-width: 2px;
+    }
+    .action-btn.reset { height: 34px; padding: 0 9px; font-size: 9px; }
+    .inspector-head h1 { font-size: 13px; }
+    .inspector-body { padding-left: 13px; }
+    .inspector-panel {
+      background-image: linear-gradient(180deg, rgba(14, 165, 233, 0.035), transparent 210px);
+    }
+    .formula-card-head h2 { font-size: 8.5px; }
+    .f-eq, .f-sub, .f-result { font-size: 8.5px; }
+    .canvas-hud, .canvas-legend { font-size: 7px; padding: 5px 7px; }
+    .canvas-legend { gap: 6px; }
+  }
+
+  @media (max-height: 720px) {
+    #launchBtn { height: 40px; }
+    .inspector-head { padding: 9px 12px 8px; }
+  }
 </style>
 </head>
 <body>
@@ -985,7 +1399,7 @@
     <div class="brand">
       <div class="brand-copy">
         <h1 class="app-title">AP PHYSICS 1: LAUNCH VECTOR</h1>
-        <div class="app-subtitle">Computational trajectory laboratory</div>
+        <div class="app-subtitle">Sunny science park · AP Physics 1</div>
       </div>
       <div class="level-badge" id="levelBadge">LEVEL 1: THE BRICK RESEARCH LAB</div>
     </div>
@@ -1003,7 +1417,7 @@
     </div>
 
     <div class="actions">
-      <button class="action-btn" id="launchBtn" type="button">LAUNCH!</button>
+      <button class="action-btn" id="launchBtn" type="button">FIRE!</button>
       <button class="action-btn reset" id="resetBtn" type="button">RESET</button>
     </div>
   </header>
@@ -1014,7 +1428,7 @@
         <canvas id="simCanvas" aria-label="Procedural physics simulation canvas"></canvas>
         <div class="canvas-hud">
           <span class="status-dot" id="statusDot"></span>
-          <span id="statusText">READY TO LAUNCH</span>
+          <span id="statusText">READY TO FIRE</span>
         </div>
         <div class="canvas-legend" aria-hidden="true">
           <span class="legend-item"><span class="legend-swatch vx"></span>V<sub>X</sub></span>
@@ -1025,7 +1439,7 @@
 
       <section class="controls-panel" aria-label="Physics parameters">
         <div class="controls-head">
-          <h2>10 Physics Parameters</h2>
+          <h2>9 Physics Parameters</h2>
           <span class="controls-hint">SLIDER + NUMERIC ENTRY &middot; LIVE RECALC</span>
         </div>
         <div class="controls-scroll">
@@ -1040,7 +1454,7 @@
           <span>Units 1&ndash;4 &middot; Real-time solver</span>
           <span class="live-pill">LIVE</span>
         </div>
-        <h1>Live AP Physics 1 Formula &amp; Step-by-Step Math Inspector</h1>
+        <h1>Lab Field Notebook</h1>
         <p class="inspector-subtitle">Every symbolic equation, exact numeric substitution, and evaluated result updates as the rig changes.</p>
       </div>
       <div class="inspector-body" id="formulaInspector"></div>
@@ -1050,9 +1464,6 @@
 
 <script>
 "use strict";
-
-const PHYSICS_DT = 0.005;
-const MAX_SIM_STEPS = 400000;
 
 const LEVELS = [
   {
@@ -1075,14 +1486,14 @@ const LEVELS = [
     glowMid: "rgba(154, 52, 18, 0.035)",
     glowEnd: "rgba(154, 52, 18, 0)",
     ball: {
-      glow: "rgba(239, 68, 68, 0.8)",
-      highlight: "#fecaca",
+      glow: "rgba(220, 38, 38, 0.8)",
+      highlight: "#fee2e2",
       mid: "#f87171",
-      base: "#ef4444",
-      dark: "#991b1b",
+      base: "#dc2626",
+      dark: "#7f1d1d",
       stroke: "rgba(127, 29, 29, 0.95)",
-      trail: "rgba(251, 113, 133, 0.62)",
-      trailGlow: "rgba(239, 68, 68, 0.38)",
+      trail: "rgba(248, 113, 113, 0.62)",
+      trailGlow: "rgba(220, 38, 38, 0.38)",
       impactHit: "rgba(52, 211, 153, 0.72)",
       impactMiss: "rgba(251, 113, 133, 0.72)"
     },
@@ -1176,8 +1587,7 @@ const DEFAULTS = Object.freeze({
   phi: 0,
   g: 9.80,
   h_stand: 2.0,
-  h_box: 3.0,
-  b_y: 0.00
+  h_box: 3.0
 });
 
 const PARAMS = [
@@ -1188,9 +1598,8 @@ const PARAMS = [
   { key: "mu_k",    symbol: "μₖ",      name: "Kinetic Friction",    unit: "",      min: 0.00, max: 0.80, step: 0.01, decimals: 2 },
   { key: "phi",     symbol: "φ",       name: "Track Incline",       unit: "deg",   min: 0,   max: 45,   step: 1,    decimals: 0 },
   { key: "g",       symbol: "g",       name: "Gravity",             unit: "m/s²",  min: 1.60, max: 20.00, step: 0.10, decimals: 2 },
-  { key: "h_stand", symbol: "hₛ",      name: "C-Clamp Stand Height", unit: "m",    min: 0.5, max: 10.0, step: 0.50, decimals: 1 },
-  { key: "h_box",   symbol: "hᵦ",      name: "Base Box Height",      unit: "m",     min: 0.0, max: 25.0, step: 0.50, decimals: 1 },
-  { key: "b_y",     symbol: "bᵧ",      name: "Vertical Air Drag",    unit: "kg/s",  min: 0.00, max: 0.20, step: 0.01, decimals: 2 }
+  { key: "h_stand", symbol: "hₛ",      name: "Stand Height",         unit: "m",    min: 0.5, max: 10.0, step: 0.50, decimals: 1 },
+  { key: "h_box",   symbol: "h_b",     name: "Base Box Height",      unit: "m",     min: 0.0, max: 25.0, step: 0.50, decimals: 1 }
 ];
 
 const state = { ...DEFAULTS };
@@ -1217,7 +1626,7 @@ let physics = calculatePhysics(state, activeLevel().walls);
 let view = { scale: 18, originX: 80, groundY: 500, yNeed: 12 };
 let cssW = 1, cssH = 1, pixelRatio = 1;
 let flightToken = 0;
-let flight = { status: "idle", path: [], ball: null, physics: null, collision: null, endTime: 0, startTime: 0, index: 0 };
+let flight = { status: "idle", path: [], ball: null, physics: null, collision: null, endTime: 0, startTime: 0 };
 
 const fmt = (value, digits = 2) => {
   if (!Number.isFinite(value)) return "—";
@@ -1225,26 +1634,43 @@ const fmt = (value, digits = 2) => {
   return clean.toFixed(digits);
 };
 
-function findSegmentWallHit(ax, ay, bx, by, walls) {
+function findAnalyticalWallCollision(s, v0x, v0y, y0, tGround, walls) {
+  if (v0x <= 1e-12 || !walls.length) return null;
+
   let best = null;
+  const g = s.g;
 
   for (const wall of walls) {
     const left = wall.x - wall.width / 2;
     const right = wall.x + wall.width / 2;
+    const h = wall.height;
 
-    if (bx > ax && ax < left && bx >= left) {
-      const frac = (left - ax) / (bx - ax);
-      const y = ay + (by - ay) * frac;
-      if (y <= wall.height && (!best || frac < best.frac)) {
-        best = { wall, kind: "side", x: left, y, frac };
+    const consider = (t, kind, x, y) => {
+      if (t <= 1e-9 || t >= tGround - 1e-9) return;
+      if (x < left - 1e-9 || x > right + 1e-9) return;
+      if (!best || t < best.t - 1e-9) {
+        best = { wall, kind, x, y, t, vx: v0x, vy: v0y - g * t };
+      }
+    };
+
+    const tSide = left / v0x;
+    if (tSide > 1e-9 && tSide < tGround - 1e-9) {
+      const ySide = y0 + v0y * tSide - 0.5 * g * tSide * tSide;
+      if (ySide > 0 && ySide <= h + 1e-9) {
+        consider(tSide, "side", left, Math.max(0, ySide));
       }
     }
 
-    if (ay > wall.height && by <= wall.height) {
-      const frac = (ay - wall.height) / (ay - by);
-      const x = ax + (bx - ax) * frac;
-      if (x >= left && x <= right && (!best || frac < best.frac)) {
-        best = { wall, kind: "top", x, y: wall.height, frac };
+    const discriminant = v0y * v0y + 2 * g * (y0 - h);
+    if (discriminant >= 0) {
+      const root = Math.sqrt(discriminant);
+      for (const t of [(v0y - root) / g, (v0y + root) / g]) {
+        if (t > 1e-9 && t < tGround - 1e-9) {
+          const x = v0x * t;
+          if (x >= left - 1e-9 && x <= right + 1e-9) {
+            consider(t, "top", x, h);
+          }
+        }
       }
     }
   }
@@ -1272,135 +1698,57 @@ function calculatePhysics(s, walls = []) {
   const v_0x = v_0 * Math.cos(rad);
   const v_0y = v_0 * Math.sin(rad);
 
-  const t_ideal = v_0 <= 1e-12
-    ? 0
-    : (v_0y + Math.sqrt(v_0y * v_0y + 2 * s.g * y_0)) / s.g;
+  const t_ideal = (v_0y + Math.sqrt(v_0y * v_0y + 2 * s.g * y_0)) / s.g;
 
   const y_max = y_0 + (v_0y * v_0y) / (2 * s.g);
   const dx_ideal = v_0x * t_ideal;
 
-  const dt = PHYSICS_DT;
-  let px = 0;
-  let py = y_0;
-  let vx = v_0x;
-  let vy = v_0y;
-  let t = 0;
-  let numericApex = y_0;
-  let t_total = 0;
-  let dx_actual = 0;
-  let v_fy = 0;
-  let steps = 0;
-  let finalStep = null;
-  let hit = false;
-  let collision = null;
+  const collision = findAnalyticalWallCollision(s, v_0x, v_0y, y_0, t_ideal, walls);
+  const t_impact = collision ? collision.t : t_ideal;
 
-  const path = [{ t: 0, x: 0, y: y_0, vx, vy }];
-
-  for (let i = 0; i < MAX_SIM_STEPS; i++) {
-    const prevT = t;
-    const prevX = px;
-    const prevY = py;
-    const prevVy = vy;
-
-    const F_drag_y = -s.b_y * vy;
-    const a_y = -s.g + F_drag_y / s.m;
-    const a_x = 0;
-
-    vy = vy + a_y * dt;
-    px = px + vx * dt;
-    py = py + vy * dt;
-    t = t + dt;
-    steps = i + 1;
-
-    if (py > numericApex) numericApex = py;
-
-    if (!collision && walls.length) {
-      const wallHit = findSegmentWallHit(prevX, prevY, px, py, walls);
-      if (wallHit) {
-        collision = {
-          wall: wallHit.wall,
-          kind: wallHit.kind,
-          x: wallHit.x,
-          y: wallHit.y,
-          frac: wallHit.frac,
-          t: prevT + wallHit.frac * dt,
-          vx,
-          vy: prevVy + (vy - prevVy) * wallHit.frac
-        };
-      }
-    }
-
-    if (py <= 0) {
-      const denom = prevY - py;
-      let frac = denom > 1e-12 ? prevY / denom : 0;
-      frac = Math.max(0, Math.min(1, frac));
-
-      const hitT = prevT + frac * dt;
-      const hitX = prevX + (px - prevX) * frac;
-      const hitVy = prevVy + (vy - prevVy) * frac;
-
-      path.push({ t: hitT, x: hitX, y: 0, vx, vy: hitVy });
-
-      finalStep = {
-        prevT, prevX, prevY, prevVy,
-        F_drag_y, a_y, a_x,
-        vyNew: vy, pxNew: px, pyNew: py,
-        frac, dt
-      };
-
-      t_total = hitT;
-      dx_actual = hitX;
-      v_fy = hitVy;
-      hit = true;
-      break;
-    }
-
-    path.push({ t, x: px, y: py, vx, vy });
+  const sampleCount = 240;
+  const path = [];
+  for (let i = 0; i <= sampleCount; i++) {
+    const t = t_impact * (i / sampleCount);
+    path.push({
+      t,
+      x: v_0x * t,
+      y: y_0 + v_0y * t - 0.5 * s.g * t * t,
+      vx: v_0x,
+      vy: v_0y - s.g * t
+    });
   }
-
-  if (!hit) {
-    finalStep = {
-      prevT: t, prevX: px, prevY: py, prevVy: vy,
-      F_drag_y: -s.b_y * vy, a_y: -s.g - s.b_y * vy / s.m, a_x: 0,
-      vyNew: vy, pxNew: px, pyNew: py, frac: 0, dt
-    };
-    t_total = t;
-    dx_actual = px;
-    v_fy = vy;
-  }
-
-  const v_fx = v_0x;
-  const v_impact = Math.sqrt(v_fx * v_fx + v_fy * v_fy);
-  const p_0 = s.m * v_0;
-  const p_impact = s.m * v_impact;
-  const impulse = s.m * v_impact;
-
-  const flightEndTime = collision ? collision.t : t_total;
-  let flightPath;
 
   if (collision) {
-    flightPath = path.filter(pt => pt.t < collision.t - 1e-9);
-    if (!flightPath.length) flightPath.push(path[0]);
-    flightPath.push({
+    path[path.length - 1] = {
       t: collision.t,
       x: collision.x,
       y: collision.y,
       vx: collision.vx,
       vy: collision.vy
-    });
-  } else {
-    flightPath = path;
+    };
+  } else if (path.length) {
+    path[path.length - 1].y = 0;
   }
+
+  const t_total = t_ideal;
+  const dx_actual = dx_ideal;
+  const v_fx = v_0x;
+  const v_fy = collision ? collision.vy : v_0y - s.g * t_ideal;
+  const v_impact = Math.sqrt(v_fx * v_fx + v_fy * v_fy);
+  const p_0 = s.m * v_0;
+  const p_impact = s.m * v_impact;
+  const impulse = s.m * v_impact;
 
   return {
     rad, phiRad, y_0,
     F_g, F_N, f_k, F_g_parallel, F_resist,
     U_s, W_loss, K_exit, v_0,
-    v_0x, v_0y, t_ideal, y_max, dx_ideal,
-    dt, path, flightPath, collision, flightEndTime,
-    numericApex, t_total, dx_actual, v_fy,
-    v_fx, v_impact, p_0, p_impact, impulse,
-    steps, finalStep
+    v_0x, v_0y, a_x: 0, a_y: -s.g,
+    t_ideal, y_max, dx_ideal,
+    path, flightPath: path, collision, flightEndTime: t_impact,
+    t_total, dx_actual, v_fy,
+    v_fx, v_impact, p_0, p_impact, impulse
   };
 }
 
@@ -1611,7 +1959,6 @@ function formulaCard(index, title, tag, rows, note = "") {
 
 function renderInspector(p) {
   const s = state;
-  const fs = p.finalStep;
   const N = (value, digits = 2) => fmt(value, digits).replace(/-/g, "−");
 
   const geometry = [
@@ -1631,7 +1978,7 @@ function renderInspector(p) {
     ),
     formulaRow(
       "Initial Elevation",
-      "y<sub>0</sub> = h<sub>box</sub> + h<sub>stand</sub>",
+      "y<sub>0</sub> = h<sub>b</sub> + h<sub>s</sub>",
       `= (${N(s.h_box, 2)} m) + (${N(s.h_stand, 2)} m)`,
       `= ${N(p.y_0, 2)} m`,
       "amber"
@@ -1704,7 +2051,7 @@ function renderInspector(p) {
     )
   ].join("");
 
-  const velocityRows = [
+  const kinematics = [
     formulaRow(
       "Initial Horizontal Velocity",
       "v<sub>0x</sub> = v<sub>0</sub> cos θ",
@@ -1720,11 +2067,16 @@ function renderInspector(p) {
       "blue"
     ),
     formulaRow(
-      "Analytical Time of Flight",
-      "t<sub>ideal</sub> = (v<sub>0y</sub> + √(v<sub>0y</sub>² + 2 g y<sub>0</sub>)) / g",
-      `= (${N(p.v_0y, 2)} + √(${N(p.v_0y, 2)}² + 2(${N(s.g, 2)})(${N(p.y_0, 2)}))) / ${N(s.g, 2)}`,
-      `= ${N(p.t_ideal, 3)} s`,
-      "amber"
+      "Horizontal Acceleration",
+      "a<sub>x</sub> = 0",
+      `= 0 m/s²  →  v<sub>x</sub> stays ${N(p.v_0x, 2)} m/s`,
+      `= ${N(p.a_x, 2)} m/s²`
+    ),
+    formulaRow(
+      "Vertical Acceleration",
+      "a<sub>y</sub> = −g",
+      `= −(${N(s.g, 2)} m/s²)`,
+      `= ${N(p.a_y, 2)} m/s²`
     ),
     formulaRow(
       "Maximum Height",
@@ -1734,77 +2086,30 @@ function renderInspector(p) {
       "amber"
     ),
     formulaRow(
-      "Analytical Range (b<sub>y</sub> = 0)",
-      "Δx<sub>ideal</sub> = v<sub>0x</sub> t<sub>ideal</sub>",
-      `= (${N(p.v_0x, 2)} m/s)(${N(p.t_ideal, 3)} s)`,
-      `= ${N(p.dx_ideal, 2)} m`,
-      "amber"
-    )
-  ].join("");
-
-  const numericalRows = [
-    formulaRow(
-      "Numerical Vertical Drag",
-      "F<sub>drag,y</sub> = −b<sub>y</sub> v<sub>y</sub>",
-      `= −(${N(s.b_y, 2)} kg/s)(${N(fs.prevVy, 3)} m/s)`,
-      `= ${N(fs.F_drag_y, 2)} N`
-    ),
-    formulaRow(
-      "Net Vertical Acceleration",
-      "a<sub>y</sub> = −g + F<sub>drag,y</sub> / m",
-      `= −(${N(s.g, 2)}) + (${N(fs.F_drag_y, 2)} N) / (${N(s.m, 2)} kg)`,
-      `= ${N(fs.a_y, 3)} m/s²`
-    ),
-    formulaRow(
-      "Horizontal Acceleration",
-      "a<sub>x</sub> = 0",
-      `= 0 m/s²  →  v<sub>x</sub> remains ${N(p.v_0x, 2)} m/s`,
-      `= ${N(fs.a_x, 2)} m/s²`
-    ),
-    formulaRow(
-      "Vertical Velocity Update",
-      "v<sub>y</sub> ← v<sub>y</sub> + a<sub>y</sub> Δt",
-      `= ${N(fs.prevVy, 3)} + (${N(fs.a_y, 3)} m/s²)(0.005 s)`,
-      `= ${N(fs.vyNew, 3)} m/s`,
-      "blue"
-    ),
-    formulaRow(
-      "Horizontal Position Update",
-      "p<sub>x</sub> ← p<sub>x</sub> + v<sub>x</sub> Δt",
-      `= ${N(fs.prevX, 3)} m + (${N(p.v_0x, 2)} m/s)(0.005 s)`,
-      `= ${N(fs.pxNew, 3)} m`
-    ),
-    formulaRow(
-      "Vertical Position Update",
-      "p<sub>y</sub> ← p<sub>y</sub> + v<sub>y</sub> Δt",
-      `= ${N(fs.prevY, 3)} m + (${N(fs.vyNew, 3)} m/s)(0.005 s)`,
-      `= ${N(fs.pyNew, 3)} m`
-    ),
-    formulaRow(
-      "Ground-Crossing Interpolation",
-      "f = p<sub>y,prev</sub> / (p<sub>y,prev</sub> − p<sub>y,new</sub>)",
-      `= ${N(fs.prevY, 3)} / (${N(fs.prevY, 3)} − (${N(fs.pyNew, 3)}))`,
-      `= ${N(fs.frac, 4)}`,
-      "blue"
-    ),
-    formulaRow(
-      "Exact Total Flight Time",
-      "t<sub>total</sub> = t<sub>prev</sub> + f Δt",
-      `= ${N(fs.prevT, 3)} s + (${N(fs.frac, 4)})(0.005 s)`,
+      "Total Time of Flight",
+      "t = (v<sub>0y</sub> + √(v<sub>0y</sub>² + 2 g y<sub>0</sub>)) / g",
+      `= (${N(p.v_0y, 2)} + √(${N(p.v_0y, 2)}² + 2(${N(s.g, 2)})(${N(p.y_0, 2)}))) / ${N(s.g, 2)}`,
       `= ${N(p.t_total, 3)} s`,
       "amber"
     ),
     formulaRow(
-      "Predicted / Simulated Landing",
-      "Δx<sub>actual</sub> = p<sub>x,prev</sub> + (p<sub>x,new</sub> − p<sub>x,prev</sub>) f",
-      `= ${N(fs.prevX, 3)} + (${N(fs.pxNew, 3)} − ${N(fs.prevX, 3)})(${N(fs.frac, 4)})`,
+      "Horizontal Range",
+      "Δx = v<sub>0x</sub> t",
+      `= (${N(p.v_0x, 2)} m/s)(${N(p.t_total, 3)} s)`,
       `= ${N(p.dx_actual, 2)} m`,
       "amber"
+    ),
+    formulaRow(
+      "Final Vertical Velocity at Impact",
+      "v<sub>fy</sub> = v<sub>0y</sub> − g t",
+      `= (${N(p.v_0y, 2)} m/s) − (${N(s.g, 2)} m/s²)(${N(p.flightEndTime, 3)} s)`,
+      `= ${N(p.v_fy, 2)} m/s`,
+      "crimson"
     )
   ].join("");
 
-  const trajectory = velocityRows + numericalRows;
-  const trajectoryNote = `Euler start: (p<sub>x</sub>, p<sub>y</sub>) = (0.00, ${N(p.y_0, 2)}) m at (v<sub>x</sub>, v<sub>y</sub>) = (${N(p.v_0x, 2)}, ${N(p.v_0y, 2)}) m/s · Δt = 0.005 s · ${p.steps} step${p.steps === 1 ? "" : "s"} executed · numerical apex ${N(p.numericApex, 2)} m. The final step is linearly interpolated to p<sub>y</sub> = 0.`;
+  const trajectory = kinematics;
+  const trajectoryNote = `Closed-form AP Physics 1 projectile model: x(t) = v<sub>0x</sub> t and y(t) = y<sub>0</sub> + v<sub>0y</sub> t − ½ g t². Every readout is evaluated analytically from these exact equations, with no air drag and no numerical integration.`;
 
   const momentum = [
     formulaRow(
@@ -1823,8 +2128,8 @@ function renderInspector(p) {
     ),
     formulaRow(
       "Final Vertical Impact Velocity",
-      "v<sub>fy</sub> = v<sub>y</sub> at p<sub>y</sub> = 0",
-      `= ${N(p.v_fy, 2)} m/s  (downward)`,
+      "v<sub>fy</sub> = v<sub>0y</sub> − g t<sub>impact</sub>",
+      `= (${N(p.v_0y, 2)} m/s) − (${N(s.g, 2)} m/s²)(${N(p.flightEndTime, 3)} s)`,
       `= ${N(p.v_fy, 2)} m/s`,
       "crimson"
     ),
@@ -1843,7 +2148,7 @@ function renderInspector(p) {
       "amber"
     ),
     formulaRow(
-      "Impulse on Ground Stop",
+      "Impulse at Impact",
       "J = Δp = m v<sub>impact</sub>",
       `= (${N(s.m, 2)} kg)(${N(p.v_impact, 2)} m/s)`,
       `= ${N(p.impulse, 2)} N·s`,
@@ -1859,30 +2164,95 @@ function renderInspector(p) {
     formulaCard("05", "Linear Momentum & Impulse", "Unit 4", momentum);
 }
 
+function drawCloud(cx, cy, size, alpha) {
+  const puffs = [
+    [0, 0, 1],
+    [-0.68, 0.12, 0.7],
+    [0.7, 0.15, 0.74],
+    [-0.32, -0.3, 0.58],
+    [0.38, -0.34, 0.64]
+  ];
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowColor = "rgba(255, 255, 255, 0.5)";
+  ctx.shadowBlur = 16;
+  ctx.beginPath();
+  puffs.forEach(([dx, dy, r]) => {
+    const px = cx + dx * size;
+    const py = cy + dy * size;
+    const pr = r * size;
+    ctx.moveTo(px + pr, py);
+    ctx.arc(px, py, pr, 0, Math.PI * 2);
+  });
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawBackground() {
-  const level = activeLevel();
-  const bg = ctx.createLinearGradient(0, 0, 0, cssH);
-  bg.addColorStop(0, "#0a111d");
-  bg.addColorStop(0.58, "#08101a");
-  bg.addColorStop(1, "#060b12");
-  ctx.fillStyle = bg;
+  const sky = ctx.createLinearGradient(0, 0, 0, cssH);
+  sky.addColorStop(0, "#bae6fd");
+  sky.addColorStop(0.52, "#dbeafe");
+  sky.addColorStop(1, "#e0f2fe");
+  ctx.fillStyle = sky;
   ctx.fillRect(0, 0, cssW, cssH);
 
-  const targetGlow = ctx.createRadialGradient(
-    w2sX(level.target), view.groundY, 0,
-    w2sX(level.target), view.groundY, Math.max(150, cssW * 0.34)
-  );
-  targetGlow.addColorStop(0, level.glowCenter);
-  targetGlow.addColorStop(0.35, level.glowMid);
-  targetGlow.addColorStop(1, level.glowEnd);
-  ctx.fillStyle = targetGlow;
-  ctx.fillRect(0, 0, cssW, cssH);
+  const sunX = cssW * 0.84;
+  const sunY = Math.max(54, cssH * 0.13);
+  const sunR = Math.max(24, Math.min(44, cssW * 0.035));
+  const sunGlow = ctx.createRadialGradient(sunX, sunY, sunR * 0.4, sunX, sunY, sunR * 4.2);
+  sunGlow.addColorStop(0, "rgba(254, 240, 138, 0.62)");
+  sunGlow.addColorStop(0.35, "rgba(254, 240, 138, 0.22)");
+  sunGlow.addColorStop(1, "rgba(254, 240, 138, 0)");
+  ctx.fillStyle = sunGlow;
+  ctx.fillRect(sunX - sunR * 4.2, sunY - sunR * 4.2, sunR * 8.4, sunR * 8.4);
 
-  const topGlow = ctx.createRadialGradient(cssW * 0.18, 0, 0, cssW * 0.18, 0, cssW * 0.45);
-  topGlow.addColorStop(0, "rgba(34, 211, 238, 0.04)");
-  topGlow.addColorStop(1, "rgba(34, 211, 238, 0)");
-  ctx.fillStyle = topGlow;
-  ctx.fillRect(0, 0, cssW, cssH);
+  ctx.save();
+  ctx.shadowColor = "rgba(250, 204, 21, 0.65)";
+  ctx.shadowBlur = 22;
+  const sun = ctx.createRadialGradient(sunX - sunR * 0.25, sunY - sunR * 0.28, 2, sunX, sunY, sunR);
+  sun.addColorStop(0, "#fffbeb");
+  sun.addColorStop(0.48, "#fef08a");
+  sun.addColorStop(1, "#facc15");
+  ctx.fillStyle = sun;
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  drawCloud(cssW * 0.12, cssH * 0.16, Math.max(18, cssW * 0.026), 0.9);
+  drawCloud(cssW * 0.33, cssH * 0.095, Math.max(13, cssW * 0.019), 0.78);
+  drawCloud(cssW * 0.57, cssH * 0.2, Math.max(15, cssW * 0.022), 0.72);
+  drawCloud(cssW * 0.73, cssH * 0.075, Math.max(12, cssW * 0.017), 0.68);
+  drawCloud(cssW * 0.94, cssH * 0.24, Math.max(17, cssW * 0.024), 0.82);
+
+  const groundY = view.groundY;
+  const farHills = ctx.createLinearGradient(0, groundY - 120, 0, groundY);
+  farHills.addColorStop(0, "#bbf7d0");
+  farHills.addColorStop(1, "#86efac");
+  ctx.fillStyle = farHills;
+  ctx.beginPath();
+  ctx.moveTo(0, groundY);
+  ctx.bezierCurveTo(cssW * 0.1, groundY - 74, cssW * 0.2, groundY - 32, cssW * 0.33, groundY - 58);
+  ctx.bezierCurveTo(cssW * 0.47, groundY - 92, cssW * 0.56, groundY - 28, cssW * 0.69, groundY - 52);
+  ctx.bezierCurveTo(cssW * 0.81, groundY - 76, cssW * 0.9, groundY - 30, cssW, groundY - 48);
+  ctx.lineTo(cssW, groundY);
+  ctx.closePath();
+  ctx.fill();
+
+  const nearHills = ctx.createLinearGradient(0, groundY - 70, 0, groundY);
+  nearHills.addColorStop(0, "#86efac");
+  nearHills.addColorStop(1, "#4ade80");
+  ctx.fillStyle = nearHills;
+  ctx.beginPath();
+  ctx.moveTo(0, groundY);
+  ctx.bezierCurveTo(cssW * 0.16, groundY - 46, cssW * 0.25, groundY - 8, cssW * 0.4, groundY - 28);
+  ctx.bezierCurveTo(cssW * 0.56, groundY - 52, cssW * 0.68, groundY - 4, cssW * 0.82, groundY - 22);
+  ctx.bezierCurveTo(cssW * 0.92, groundY - 34, cssW * 0.97, groundY - 10, cssW, groundY - 18);
+  ctx.lineTo(cssW, groundY);
+  ctx.closePath();
+  ctx.fill();
 }
 
 function drawGrid() {
@@ -1894,7 +2264,7 @@ function drawGrid() {
 
   ctx.save();
   ctx.lineWidth = 1;
-  ctx.strokeStyle = "rgba(71, 96, 126, 0.18)";
+  ctx.strokeStyle = "rgba(30, 64, 175, 0.1)";
   ctx.beginPath();
   for (let x = 0; x <= labelMax; x += level.markerStep) {
     const sx = w2sX(x);
@@ -1908,7 +2278,8 @@ function drawGrid() {
   }
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(88, 116, 150, 0.3)";
+  ctx.strokeStyle = "rgba(22, 101, 52, 0.34)";
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(originX, top);
   ctx.lineTo(originX, groundY);
@@ -1916,46 +2287,85 @@ function drawGrid() {
   ctx.lineTo(w2sX(axisMax), groundY);
   ctx.stroke();
 
-  const ground = ctx.createLinearGradient(0, groundY, 0, cssH);
-  ground.addColorStop(0, "#0b1520");
-  ground.addColorStop(1, "#060a10");
-  ctx.fillStyle = ground;
+  const grass = ctx.createLinearGradient(0, groundY, 0, cssH);
+  grass.addColorStop(0, "#86efac");
+  grass.addColorStop(0.34, "#4ade80");
+  grass.addColorStop(1, "#16a34a");
+  ctx.fillStyle = grass;
   ctx.fillRect(0, groundY, cssW, cssH - groundY);
 
-  ctx.strokeStyle = "rgba(56, 189, 248, 0.24)";
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = "#15803d";
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(0, groundY + 0.5);
-  ctx.lineTo(cssW, groundY + 0.5);
+  ctx.moveTo(0, groundY + 1);
+  ctx.lineTo(cssW, groundY + 1);
   ctx.stroke();
 
-  ctx.font = "10px " + "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+  ctx.strokeStyle = "rgba(21, 128, 61, 0.34)";
+  ctx.lineWidth = 1;
+  for (let gx = 5; gx < cssW; gx += 13) {
+    const phase = Math.sin(gx * 12.9898) * 0.5 + 0.5;
+    const bladeH = 3 + phase * 6;
+    const lean = (phase - 0.5) * 3;
+    ctx.beginPath();
+    ctx.moveTo(gx, groundY + 4);
+    ctx.quadraticCurveTo(gx + lean * 0.5, groundY + 4 - bladeH * 0.6, gx + lean, groundY + 4 - bladeH);
+    ctx.stroke();
+  }
+
+  const flowerColors = ["#fef08a", "#fda4af", "#f0abfc", "#fef3c7"];
+  for (let i = 0; i < 15; i++) {
+    const fx = (i * 97 + 31) % Math.max(1, cssW - 16) + 8;
+    const fy = groundY + 11 + ((i * 37) % Math.max(8, Math.floor((cssH - groundY - 18) / 2)));
+    const petal = Math.max(1.3, Math.min(2.4, scale * 0.06));
+    ctx.fillStyle = flowerColors[i % flowerColors.length];
+    ctx.beginPath();
+    ctx.arc(fx, fy, petal, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath();
+    ctx.arc(fx, fy, Math.max(0.6, petal * 0.4), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const signFont = Math.max(6.5, Math.min(8.5, scale * 0.42));
+  ctx.font = `700 ${signFont}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
   ctx.textAlign = "center";
-  ctx.textBaseline = "top";
-  ctx.fillStyle = "rgba(141, 160, 184, 0.72)";
+  ctx.textBaseline = "middle";
 
   for (let x = 0; x <= labelMax; x += level.markerStep) {
     const sx = w2sX(x);
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.34)";
-    ctx.beginPath();
-    ctx.moveTo(sx, groundY);
-    ctx.lineTo(sx, groundY + 4);
-    ctx.stroke();
-    ctx.fillStyle = "rgba(141, 160, 184, 0.72)";
-    ctx.fillText(`${x}m`, sx, groundY + 8);
+    const label = `${x}m`;
+    const tw = ctx.measureText(label).width;
+    const boardW = tw + 8;
+    const boardH = signFont + 6;
+    const boardX = sx - boardW / 2;
+    const boardY = groundY + 5;
+
+    ctx.fillStyle = "rgba(120, 53, 15, 0.24)";
+    ctx.fillRect(sx - 1, boardY + boardH, 2, Math.max(4, boardH * 0.42));
+
+    ctx.fillStyle = "#b45309";
+    ctx.fillRect(boardX, boardY, boardW, boardH);
+    ctx.strokeStyle = "#78350f";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(boardX, boardY, boardW, boardH);
+
+    ctx.fillStyle = "#fffbeb";
+    ctx.fillText(label, sx, boardY + boardH / 2 + 0.5);
   }
 
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
   ctx.font = "8px " + "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-  ctx.fillStyle = "rgba(100, 125, 153, 0.45)";
   for (let y = 5; y <= Math.floor(yNeed / 5) * 5; y += 5) {
     const sy = w2sY(y);
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+    ctx.strokeStyle = "rgba(22, 101, 52, 0.26)";
     ctx.beginPath();
     ctx.moveTo(originX - 5, sy);
     ctx.lineTo(originX, sy);
     ctx.stroke();
+    ctx.fillStyle = "rgba(30, 64, 175, 0.44)";
     ctx.fillText(`${y}m`, originX - 9, sy);
   }
 
@@ -1975,12 +2385,13 @@ function drawBrickLab(level) {
   if (w < 14 || h < 10) return;
 
   ctx.save();
-  ctx.shadowColor = "rgba(154, 52, 18, 0.28)";
+  ctx.shadowColor = "rgba(120, 53, 15, 0.35)";
   ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 4;
   const body = ctx.createLinearGradient(x, y, x + w, w2sY(0));
-  body.addColorStop(0, "#9a3412");
-  body.addColorStop(0.5, "#8b2e10");
-  body.addColorStop(1, "#7c2d12");
+  body.addColorStop(0, "#c2410c");
+  body.addColorStop(0.5, "#b45309");
+  body.addColorStop(1, "#9a3412");
   ctx.fillStyle = body;
   ctx.fillRect(x, y, w, h);
   ctx.restore();
@@ -1990,7 +2401,7 @@ function drawBrickLab(level) {
   ctx.rect(x, y, w, h);
   ctx.clip();
 
-  ctx.strokeStyle = "rgba(124, 45, 18, 0.68)";
+  ctx.strokeStyle = "rgba(254, 243, 199, 0.36)";
   ctx.lineWidth = Math.max(0.7, scale * 0.034);
   const course = 0.42;
   for (let by = course; by < buildH; by += course) {
@@ -2018,7 +2429,7 @@ function drawBrickLab(level) {
   }
   ctx.restore();
 
-  ctx.strokeStyle = "rgba(53, 18, 8, 0.85)";
+  ctx.strokeStyle = "rgba(69, 26, 3, 0.9)";
   ctx.lineWidth = Math.max(1, scale * 0.07);
   ctx.strokeRect(x, y, w, h);
 
@@ -2045,7 +2456,7 @@ function drawBrickLab(level) {
       ctx.fillRect(wx, wy, ww, wh);
       ctx.restore();
 
-      ctx.strokeStyle = "rgba(55, 25, 12, 0.92)";
+      ctx.strokeStyle = "rgba(69, 26, 3, 0.92)";
       ctx.lineWidth = Math.max(1, scale * 0.035);
       ctx.strokeRect(wx, wy, ww, wh);
       ctx.beginPath();
@@ -2058,22 +2469,25 @@ function drawBrickLab(level) {
   }
 
   const roofH = Math.max(3, 0.24 * scale);
-  ctx.fillStyle = "#32170d";
+  ctx.fillStyle = "#451a03";
   ctx.fillRect(x - 3, y - roofH, w + 6, roofH);
-  ctx.strokeStyle = "#5b2a13";
+  ctx.strokeStyle = "#7c2d12";
   ctx.lineWidth = 1;
   ctx.strokeRect(x - 3, y - roofH, w + 6, roofH);
 
-  ctx.fillStyle = "rgba(6, 10, 16, 0.9)";
+  ctx.fillStyle = "rgba(69, 26, 3, 0.94)";
   ctx.fillRect(x + w * 0.24, y - roofH - Math.max(7, 0.42 * scale), w * 0.52, Math.max(7, 0.35 * scale));
-  ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+  ctx.strokeStyle = "rgba(251, 191, 36, 0.62)";
   ctx.strokeRect(x + w * 0.24, y - roofH - Math.max(7, 0.42 * scale), w * 0.52, Math.max(7, 0.35 * scale));
 
   if (scale > 10) {
     ctx.font = `700 ${Math.max(6, Math.min(9, scale * 0.45))}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#fbbf24";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255, 251, 235, 0.92)";
+    ctx.strokeText("BRICK LAB", x + w / 2, y - roofH - Math.max(3.5, 0.21 * scale));
+    ctx.fillStyle = "#7c2d12";
     ctx.fillText("BRICK LAB", x + w / 2, y - roofH - Math.max(3.5, 0.21 * scale));
   }
 }
@@ -2101,12 +2515,13 @@ function drawGlassTower(level) {
   if (w < 12 || h < 22) return;
 
   ctx.save();
-  ctx.shadowColor = "rgba(34, 211, 238, 0.3)";
+  ctx.shadowColor = "rgba(14, 165, 233, 0.3)";
   ctx.shadowBlur = 22;
+  ctx.shadowOffsetY = 4;
   const body = ctx.createLinearGradient(x, y, x + w, y + h);
-  body.addColorStop(0, "#0f172a");
-  body.addColorStop(0.5, "#172554");
-  body.addColorStop(1, "#0b1220");
+  body.addColorStop(0, "#e0f2fe");
+  body.addColorStop(0.5, "#bae6fd");
+  body.addColorStop(1, "#7dd3fc");
   ctx.fillStyle = body;
   ctx.fillRect(x, y, w, h);
   ctx.restore();
@@ -2119,7 +2534,7 @@ function drawGlassTower(level) {
   const floorH = 2.25;
   for (let floor = 1.2; floor < buildH; floor += floorH) {
     const sy = w2sY(floor);
-    ctx.strokeStyle = "rgba(30, 58, 138, 0.7)";
+    ctx.strokeStyle = "rgba(3, 105, 161, 0.28)";
     ctx.lineWidth = Math.max(0.7, scale * 0.035);
     ctx.beginPath();
     ctx.moveTo(x, sy);
@@ -2144,16 +2559,16 @@ function drawGlassTower(level) {
       const lit = ((row * 3 + col * 5) % 7) < 2;
       const glass = ctx.createLinearGradient(wx, wy, wx + ww, wy + wh);
       if (lit) {
-        glass.addColorStop(0, "rgba(103, 232, 249, 0.78)");
-        glass.addColorStop(1, "rgba(14, 116, 144, 0.48)");
+        glass.addColorStop(0, "rgba(255, 251, 235, 0.94)");
+        glass.addColorStop(1, "rgba(254, 240, 138, 0.62)");
       } else {
-        glass.addColorStop(0, "#1e3a8a");
-        glass.addColorStop(0.55, "#172554");
-        glass.addColorStop(1, "#0f172a");
+        glass.addColorStop(0, "rgba(56, 189, 248, 0.62)");
+        glass.addColorStop(0.55, "rgba(14, 116, 144, 0.42)");
+        glass.addColorStop(1, "rgba(3, 105, 161, 0.52)");
       }
       ctx.fillStyle = glass;
       ctx.fillRect(wx, wy, ww, wh);
-      ctx.strokeStyle = lit ? "rgba(165, 243, 252, 0.72)" : "rgba(34, 211, 238, 0.2)";
+      ctx.strokeStyle = lit ? "rgba(255, 255, 255, 0.9)" : "rgba(3, 105, 161, 0.4)";
       ctx.lineWidth = 1;
       ctx.strokeRect(wx, wy, ww, wh);
     }
@@ -2165,8 +2580,8 @@ function drawGlassTower(level) {
   trimX.forEach((fraction, index) => {
     const tx = x + w * fraction;
     ctx.save();
-    ctx.strokeStyle = index === 1 ? "rgba(103, 232, 249, 0.95)" : "rgba(34, 211, 238, 0.72)";
-    ctx.shadowColor = "rgba(34, 211, 238, 0.95)";
+    ctx.strokeStyle = index === 1 ? "rgba(255, 255, 255, 0.98)" : "rgba(3, 105, 161, 0.58)";
+    ctx.shadowColor = "rgba(255, 255, 255, 0.72)";
     ctx.shadowBlur = Math.max(4, scale * 1.1);
     ctx.lineWidth = Math.max(1, scale * 0.055);
     ctx.beginPath();
@@ -2176,27 +2591,27 @@ function drawGlassTower(level) {
     ctx.restore();
   });
 
-  ctx.strokeStyle = "rgba(34, 211, 238, 0.78)";
+  ctx.strokeStyle = "rgba(3, 105, 161, 0.82)";
   ctx.lineWidth = Math.max(1, scale * 0.07);
   ctx.strokeRect(x, y, w, h);
 
   const roofH = Math.max(4, 0.36 * scale);
-  ctx.fillStyle = "#0f172a";
+  ctx.fillStyle = "#075985";
   ctx.fillRect(x - 2, y - roofH, w + 4, roofH);
-  ctx.strokeStyle = "rgba(34, 211, 238, 0.75)";
+  ctx.strokeStyle = "rgba(224, 242, 254, 0.95)";
   ctx.lineWidth = 1;
   ctx.strokeRect(x - 2, y - roofH, w + 4, roofH);
 
   const antennaH = Math.max(8, 1.8 * scale);
   const antennaX = x + w * 0.5;
-  ctx.strokeStyle = "rgba(165, 243, 252, 0.84)";
+  ctx.strokeStyle = "rgba(3, 105, 161, 0.84)";
   ctx.lineWidth = Math.max(1, scale * 0.045);
   ctx.beginPath();
   ctx.moveTo(antennaX, y - roofH);
   ctx.lineTo(antennaX, y - roofH - antennaH);
   ctx.stroke();
-  ctx.fillStyle = "#22d3ee";
-  ctx.shadowColor = "rgba(34, 211, 238, 0.95)";
+  ctx.fillStyle = "#f59e0b";
+  ctx.shadowColor = "rgba(245, 158, 11, 0.95)";
   ctx.shadowBlur = 10;
   ctx.beginPath();
   ctx.arc(antennaX, y - roofH - antennaH, Math.max(1.6, scale * 0.1), 0, Math.PI * 2);
@@ -2227,10 +2642,10 @@ function drawGlassTower(level) {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineWidth = 3;
-    ctx.strokeStyle = "rgba(6, 10, 16, 0.88)";
+    ctx.strokeStyle = "rgba(255, 251, 235, 0.94)";
     const labelY = y - roofH - antennaH - Math.max(5, scale * 0.5);
     ctx.strokeText(level.building.label, x + w / 2, labelY);
-    ctx.fillStyle = "#a5f3fc";
+    ctx.fillStyle = "#075985";
     ctx.fillText(level.building.label, x + w / 2, labelY);
   }
 }
@@ -2401,9 +2816,9 @@ function drawTargetZone() {
   ctx.shadowColor = `rgba(${level.accentRgb}, 0.34)`;
   ctx.shadowBlur = 12;
   const pad = ctx.createLinearGradient(0, padTop, 0, groundY);
-  pad.addColorStop(0, "#4c3c22");
-  pad.addColorStop(0.45, "#2e2a20");
-  pad.addColorStop(1, "#171a1d");
+  pad.addColorStop(0, "#fef3c7");
+  pad.addColorStop(0.45, "#fbbf24");
+  pad.addColorStop(1, "#b45309");
   ctx.fillStyle = pad;
   ctx.fillRect(x1, padTop, x2 - x1, padH);
   ctx.restore();
@@ -2462,9 +2877,9 @@ function drawTargetZone() {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineWidth = 3.5;
-    ctx.strokeStyle = "rgba(6, 10, 16, 0.86)";
+    ctx.strokeStyle = "rgba(255, 251, 235, 0.94)";
     ctx.strokeText(level.targetLabel, cx, labelY);
-    ctx.fillStyle = level.accentSoft;
+    ctx.fillStyle = "#78350f";
     ctx.fillText(level.targetLabel, cx, labelY);
   }
 }
@@ -2483,14 +2898,15 @@ function drawWalls() {
     const accent = level.accent;
 
     ctx.save();
-    ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+    ctx.shadowColor = "rgba(30, 41, 59, 0.34)";
     ctx.shadowBlur = 14;
     ctx.shadowOffsetX = 3;
+    ctx.shadowOffsetY = 4;
     const concrete = ctx.createLinearGradient(left, 0, left + w, 0);
-    concrete.addColorStop(0, "#475569");
-    concrete.addColorStop(0.28, "#334155");
-    concrete.addColorStop(0.7, "#1e293b");
-    concrete.addColorStop(1, "#111827");
+    concrete.addColorStop(0, "#cbd5e1");
+    concrete.addColorStop(0.28, "#94a3b8");
+    concrete.addColorStop(0.7, "#64748b");
+    concrete.addColorStop(1, "#475569");
     ctx.fillStyle = concrete;
     ctx.fillRect(left, top, w, h);
     ctx.restore();
@@ -2500,7 +2916,7 @@ function drawWalls() {
     ctx.rect(left, top, w, h);
     ctx.clip();
 
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+    ctx.strokeStyle = "rgba(51, 65, 85, 0.24)";
     ctx.lineWidth = Math.max(0.7, view.scale * 0.028);
     for (let y = 1.1; y < wall.height; y += 1.35) {
       ctx.beginPath();
@@ -2509,7 +2925,7 @@ function drawWalls() {
       ctx.stroke();
     }
 
-    ctx.strokeStyle = "rgba(226, 232, 240, 0.14)";
+    ctx.strokeStyle = "rgba(255, 251, 235, 0.2)";
     ctx.lineWidth = Math.max(2, w * 0.24);
     for (let sx = left - h; sx < left + w + h; sx += Math.max(10, w * 1.35)) {
       ctx.beginPath();
@@ -2520,11 +2936,11 @@ function drawWalls() {
 
     ctx.restore();
 
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.6)";
+    ctx.strokeStyle = "rgba(30, 41, 59, 0.74)";
     ctx.lineWidth = 1;
     ctx.strokeRect(left, top, w, h);
 
-    ctx.fillStyle = "rgba(15, 23, 42, 0.96)";
+    ctx.fillStyle = "rgba(30, 41, 59, 0.96)";
     ctx.fillRect(left - 2, top - Math.max(3, 0.22 * view.scale), w + 4, Math.max(3, 0.22 * view.scale));
     ctx.strokeStyle = accent;
     ctx.globalAlpha = 0.72;
@@ -2556,9 +2972,9 @@ function drawWalls() {
     ctx.textAlign = align;
     ctx.textBaseline = "middle";
     ctx.lineWidth = 3.2;
-    ctx.strokeStyle = "rgba(6, 10, 16, 0.9)";
+    ctx.strokeStyle = "rgba(255, 251, 235, 0.94)";
     ctx.strokeText(labelText, labelX, labelY);
-    ctx.fillStyle = accent;
+    ctx.fillStyle = "#78350f";
     ctx.fillText(labelText, labelX, labelY);
 
     ctx.strokeStyle = accent;
@@ -2575,7 +2991,7 @@ function drawWalls() {
 function drawBaseBox() {
   const s = view.scale;
   const groundY = view.groundY;
-  const boxW = 2.8;
+  const boxW = 3.6;
   const bx = w2sX(-boxW / 2);
   const bw = boxW * s;
   const bottom = groundY;
@@ -2584,30 +3000,31 @@ function drawBaseBox() {
 
   if (state.h_box > 0.02) {
     const grad = ctx.createLinearGradient(bx, 0, bx + bw, 0);
-    grad.addColorStop(0, "#344255");
-    grad.addColorStop(0.12, "#45566c");
-    grad.addColorStop(0.55, "#222d3c");
-    grad.addColorStop(1, "#151d28");
+    grad.addColorStop(0, "#b45309");
+    grad.addColorStop(0.12, "#d97706");
+    grad.addColorStop(0.55, "#92400e");
+    grad.addColorStop(1, "#78350f");
 
     ctx.save();
-    ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+    ctx.shadowColor = "rgba(120, 53, 15, 0.42)";
     ctx.shadowBlur = 16;
     ctx.shadowOffsetY = 8;
     ctx.fillStyle = grad;
     ctx.fillRect(bx, top, bw, bh);
     ctx.restore();
 
-    ctx.strokeStyle = "#52657d";
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#78350f";
+    ctx.lineWidth = 2;
     ctx.strokeRect(bx, top, bw, bh);
 
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.15)";
+    ctx.strokeStyle = "rgba(255, 251, 235, 0.24)";
+    ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(bx + 2, top + 1);
     ctx.lineTo(bx + 2, bottom - 1);
     ctx.stroke();
 
-    ctx.strokeStyle = "rgba(11, 17, 25, 0.58)";
+    ctx.strokeStyle = "rgba(69, 26, 3, 0.55)";
     ctx.lineWidth = 1;
     for (let level = 0.85; level < state.h_box; level += 0.9) {
       const sy = w2sY(level);
@@ -2618,7 +3035,7 @@ function drawBaseBox() {
     }
 
     const rivetR = Math.max(1, Math.min(2.4, 0.055 * s));
-    ctx.fillStyle = "rgba(148, 163, 184, 0.5)";
+    ctx.fillStyle = "rgba(251, 191, 36, 0.8)";
     for (let level = 0.46; level < state.h_box; level += 0.86) {
       const sy = w2sY(level);
       [0.2, 0.5, 0.8].forEach(frac => {
@@ -2635,34 +3052,34 @@ function drawBaseBox() {
       ctx.font = `700 ${Math.max(7, Math.min(10, s * 0.46))}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = "rgba(148, 163, 184, 0.3)";
-      ctx.fillText("STEEL BASE", 0, 0);
+      ctx.fillStyle = "rgba(255, 251, 235, 0.42)";
+      ctx.fillText("TIMBER CRATE", 0, 0);
       ctx.restore();
     }
   } else {
     const footH = Math.max(3, 0.15 * s);
-    ctx.fillStyle = "#2c3848";
-    ctx.fillRect(w2sX(-1.7), groundY - footH, 3.4 * s, footH);
-    ctx.strokeStyle = "#4a5b70";
-    ctx.strokeRect(w2sX(-1.7), groundY - footH, 3.4 * s, footH);
+    ctx.fillStyle = "#92400e";
+    ctx.fillRect(w2sX(-2.1), groundY - footH, 4.2 * s, footH);
+    ctx.strokeStyle = "#78350f";
+    ctx.strokeRect(w2sX(-2.1), groundY - footH, 4.2 * s, footH);
   }
 
   const plateTop = state.h_box > 0.02 ? top : groundY - Math.max(3, 0.15 * s);
   const plateH = Math.max(3, 0.13 * s);
   const plateGrad = ctx.createLinearGradient(0, plateTop - plateH, 0, plateTop + 2);
-  plateGrad.addColorStop(0, "#6a7d93");
-  plateGrad.addColorStop(1, "#263344");
+  plateGrad.addColorStop(0, "#fde68a");
+  plateGrad.addColorStop(1, "#b45309");
   ctx.fillStyle = plateGrad;
   ctx.fillRect(bx - 3, plateTop - plateH, bw + 6, plateH + 1);
-  ctx.strokeStyle = "#778ba2";
+  ctx.strokeStyle = "#fbbf24";
   ctx.lineWidth = 1;
   ctx.strokeRect(bx - 3, plateTop - plateH, bw + 6, plateH + 1);
 }
 
 function drawStand() {
   const s = view.scale;
-  const colWorldX = 0.86;
-  const colW = 0.26;
+  const colWorldX = 1.08;
+  const colW = 0.4;
   const colLeft = w2sX(colWorldX - colW / 2);
   const colRight = w2sX(colWorldX + colW / 2);
   const top = w2sY(physics.y_0);
@@ -2671,27 +3088,29 @@ function drawStand() {
   const h = Math.max(3, bottom - top);
 
   const colGrad = ctx.createLinearGradient(colLeft, 0, colRight, 0);
-  colGrad.addColorStop(0, "#344153");
-  colGrad.addColorStop(0.28, "#8394a8");
-  colGrad.addColorStop(0.6, "#3e4c5f");
-  colGrad.addColorStop(1, "#1a2330");
+  colGrad.addColorStop(0, "#92400e");
+  colGrad.addColorStop(0.28, "#d97706");
+  colGrad.addColorStop(0.6, "#a16207");
+  colGrad.addColorStop(1, "#713f12");
 
   ctx.save();
-  ctx.shadowColor = "rgba(0, 0, 0, 0.38)";
+  ctx.shadowColor = "rgba(120, 53, 15, 0.35)";
   ctx.shadowBlur = 10;
   ctx.shadowOffsetY = 4;
   ctx.fillStyle = colGrad;
   ctx.fillRect(colLeft, top, w, h);
   ctx.restore();
 
-  ctx.strokeStyle = "#5d7188";
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = "#78350f";
+  ctx.lineWidth = 1.5;
   ctx.strokeRect(colLeft, top, w, h);
 
-  const capW = Math.max(4, 0.34 * s);
-  const capH = Math.max(2, 0.1 * s);
-  ctx.fillStyle = "#71849a";
+  const capW = Math.max(5, 0.5 * s);
+  const capH = Math.max(2, 0.12 * s);
+  ctx.fillStyle = "#fbbf24";
   ctx.fillRect(w2sX(colWorldX) - capW / 2, top - capH, capW, capH);
+  ctx.strokeStyle = "#92400e";
+  ctx.strokeRect(w2sX(colWorldX) - capW / 2, top - capH, capW, capH);
 
   const pivotX = w2sX(0);
   const pivotY = w2sY(physics.y_0);
@@ -2702,7 +3121,7 @@ function drawStand() {
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
-    ctx.strokeStyle = "#0a1119";
+    ctx.strokeStyle = "#451a03";
     ctx.lineWidth = Math.max(6, 0.3 * s);
     ctx.beginPath();
     ctx.moveTo(x1, y1);
@@ -2710,9 +3129,9 @@ function drawStand() {
     ctx.stroke();
 
     const bg = ctx.createLinearGradient(x1, y1, x2, y2);
-    bg.addColorStop(0, "#7d8fa5");
-    bg.addColorStop(0.52, "#4a586a");
-    bg.addColorStop(1, "#94a3b8");
+    bg.addColorStop(0, "#fbbf24");
+    bg.addColorStop(0.52, "#b45309");
+    bg.addColorStop(1, "#f59e0b");
     ctx.strokeStyle = bg;
     ctx.lineWidth = Math.max(3, 0.16 * s);
     ctx.beginPath();
@@ -2735,10 +3154,10 @@ function drawStand() {
   [armUpperY, armLowerY].forEach(y => {
     ctx.beginPath();
     ctx.arc(w2sX(colWorldX), y, boltR, 0, Math.PI * 2);
-    ctx.fillStyle = "#0c141f";
+    ctx.fillStyle = "#451a03";
     ctx.fill();
-    ctx.strokeStyle = "#8b9bb0";
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#fbbf24";
+    ctx.lineWidth = 1.4;
     ctx.stroke();
   });
 }
@@ -2753,11 +3172,11 @@ function drawSpringLocal(x1, x2, amplitude, coils) {
     if (i === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   }
-  ctx.strokeStyle = "rgba(148, 163, 184, 0.9)";
-  ctx.lineWidth = Math.max(1, view.scale * 0.045);
+  ctx.strokeStyle = "rgba(251, 191, 36, 0.98)";
+  ctx.lineWidth = Math.max(1.4, view.scale * 0.05);
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(226, 232, 240, 0.22)";
+  ctx.strokeStyle = "rgba(255, 251, 235, 0.72)";
   ctx.lineWidth = Math.max(0.7, view.scale * 0.018);
   ctx.stroke();
 }
@@ -2772,7 +3191,7 @@ function drawLauncher() {
     const arcR = Math.max(18, 0.92 * s);
     ctx.save();
     ctx.setLineDash([3, 4]);
-    ctx.strokeStyle = "rgba(251, 191, 36, 0.32)";
+    ctx.strokeStyle = "rgba(180, 83, 9, 0.45)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(pivotX, pivotY, arcR, -rad, 0);
@@ -2784,11 +3203,11 @@ function drawLauncher() {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineWidth = 3;
-    ctx.strokeStyle = "rgba(6, 10, 16, 0.82)";
+    ctx.strokeStyle = "rgba(255, 251, 235, 0.94)";
     const lx = pivotX + Math.cos(mid) * (arcR + 12);
     const ly = pivotY + Math.sin(mid) * (arcR + 12);
     ctx.strokeText(`${state.theta}°`, lx, ly);
-    ctx.fillStyle = "rgba(251, 191, 36, 0.82)";
+    ctx.fillStyle = "#92400e";
     ctx.fillText(`${state.theta}°`, lx, ly);
   }
 
@@ -2796,16 +3215,16 @@ function drawLauncher() {
   ctx.translate(pivotX, pivotY);
   ctx.rotate(-rad);
 
-  const L = 2.55 * s;
-  const H = Math.max(8, 0.47 * s);
-  const tail = -0.04 * s;
+  const L = 3.5 * s;
+  const H = Math.max(10, 0.64 * s);
+  const tail = -0.08 * s;
 
   const barrelGrad = ctx.createLinearGradient(0, -H / 2, 0, H / 2);
-  barrelGrad.addColorStop(0, "#9aaabd");
-  barrelGrad.addColorStop(0.16, "#586a80");
-  barrelGrad.addColorStop(0.54, "#273341");
-  barrelGrad.addColorStop(0.84, "#48586b");
-  barrelGrad.addColorStop(1, "#111a25");
+  barrelGrad.addColorStop(0, "#f59e0b");
+  barrelGrad.addColorStop(0.16, "#b45309");
+  barrelGrad.addColorStop(0.54, "#92400e");
+  barrelGrad.addColorStop(0.84, "#d97706");
+  barrelGrad.addColorStop(1, "#78350f");
 
   ctx.beginPath();
   ctx.moveTo(tail, -H / 2);
@@ -2817,51 +3236,70 @@ function drawLauncher() {
   ctx.closePath();
   ctx.fillStyle = barrelGrad;
   ctx.fill();
-  ctx.strokeStyle = "#93a4b8";
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = "#78350f";
+  ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  ctx.fillStyle = "#04070b";
+  ctx.strokeStyle = "rgba(69, 26, 3, 0.32)";
+  ctx.lineWidth = 1;
+  [-0.18, 0.02, 0.22].forEach(offset => {
+    ctx.beginPath();
+    ctx.moveTo(tail + 0.12 * s, H * offset);
+    ctx.lineTo(L - 0.16 * s, H * offset);
+    ctx.stroke();
+  });
+
+  ctx.fillStyle = "#3f2412";
   ctx.fillRect(0.14 * s, -H * 0.25, L - 0.3 * s, H * 0.5);
-  ctx.strokeStyle = "rgba(148, 163, 184, 0.15)";
+  ctx.strokeStyle = "rgba(254, 243, 199, 0.18)";
   ctx.strokeRect(0.14 * s, -H * 0.25, L - 0.3 * s, H * 0.5);
 
-  drawSpringLocal(0.32 * s, 1.46 * s, H * 0.18, state.x > 1.8 ? 7 : 9);
+  const compressionRatio = Math.max(0, Math.min(1, (state.x - 0.1) / 2.9));
+  const springRear = 0.46 * s;
+  const springFront = (2.28 - compressionRatio * 1.0) * s;
+  const coils = Math.max(5, Math.round(11 - compressionRatio * 5));
+  drawSpringLocal(springRear, springFront, H * 0.18, coils);
+
+  ctx.fillStyle = "#fbbf24";
+  ctx.fillRect(springFront - Math.max(1.5, 0.025 * s), -H * 0.24, Math.max(3, 0.05 * s), H * 0.48);
+  ctx.strokeStyle = "#92400e";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(springFront - Math.max(1.5, 0.025 * s), -H * 0.24, Math.max(3, 0.05 * s), H * 0.48);
 
   const bandGrad = ctx.createLinearGradient(0, -H / 2, 0, H / 2);
-  bandGrad.addColorStop(0, "#cbd5e1");
-  bandGrad.addColorStop(0.45, "#64748b");
-  bandGrad.addColorStop(1, "#1e293b");
+  bandGrad.addColorStop(0, "#fef3c7");
+  bandGrad.addColorStop(0.45, "#fbbf24");
+  bandGrad.addColorStop(1, "#92400e");
   ctx.fillStyle = bandGrad;
   ctx.fillRect(L - 0.2 * s, -H * 0.32, Math.max(2, 0.07 * s), H * 0.64);
   ctx.fillRect(0.27 * s, -H * 0.34, Math.max(1.5, 0.045 * s), H * 0.68);
 
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+  ctx.strokeStyle = "rgba(255, 251, 235, 0.34)";
   ctx.beginPath();
   ctx.moveTo(tail + 2, -H * 0.34);
   ctx.lineTo(L - H * 0.36, -H * 0.34);
   ctx.stroke();
 
   if (flight.status === "idle") {
-    const ballR = Math.max(4, Math.min(9, 0.27 * s));
-    paintBall(L - 0.43 * s, 0, ballR);
+    const ballR = Math.max(4, Math.min(10, 0.32 * s));
+    paintBall(Math.min(L - 0.46 * s, springFront + 0.25 * s), 0, ballR);
   }
 
   ctx.restore();
 
   ctx.save();
-  ctx.shadowColor = "rgba(251, 191, 36, 0.28)";
+  ctx.shadowColor = "rgba(251, 191, 36, 0.38)";
   ctx.shadowBlur = 9;
   ctx.beginPath();
-  ctx.arc(pivotX, pivotY, Math.max(4, 0.17 * s), 0, Math.PI * 2);
-  ctx.fillStyle = "#101b27";
+  ctx.arc(pivotX, pivotY, Math.max(5, 0.22 * s), 0, Math.PI * 2);
+  ctx.fillStyle = "#451a03";
   ctx.fill();
-  ctx.strokeStyle = "#9aabbf";
-  ctx.lineWidth = Math.max(1, 0.045 * s);
+  ctx.strokeStyle = "#fbbf24";
+  ctx.lineWidth = Math.max(1.4, 0.05 * s);
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(pivotX, pivotY, Math.max(1.4, 0.055 * s), 0, Math.PI * 2);
-  ctx.fillStyle = "#fbbf24";
+  ctx.fillStyle = "#fef3c7";
   ctx.fill();
   ctx.restore();
 }
@@ -2871,10 +3309,10 @@ function drawTrackInclineGauge() {
 
   const phiRad = physics.phiRad;
   const s = view.scale;
-  const R = Math.max(22, Math.min(28, 1.25 * s));
-  const baseLeft = w2sX(state.h_box > 0.02 ? -1.4 : -1.7) - 3;
-  const anchorX = Math.max(8, baseLeft - R - 16);
-  const anchorY = w2sY(state.h_box + 0.28);
+  const R = Math.max(18, Math.min(24, 1.1 * s));
+  const baseLeft = w2sX(state.h_box > 0.02 ? -1.8 : -2.1) - 3;
+  const anchorX = Math.max(30, baseLeft - 4);
+  const anchorY = w2sY(state.h_box + 0.55);
   const endX = anchorX + Math.cos(phiRad) * R;
   const endY = anchorY - Math.sin(phiRad) * R;
 
@@ -2882,7 +3320,7 @@ function drawTrackInclineGauge() {
   ctx.lineCap = "round";
 
   ctx.setLineDash([3, 4]);
-  ctx.strokeStyle = "rgba(148, 163, 184, 0.4)";
+  ctx.strokeStyle = "rgba(120, 53, 15, 0.38)";
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(anchorX, anchorY);
@@ -2890,21 +3328,21 @@ function drawTrackInclineGauge() {
   ctx.stroke();
 
   ctx.setLineDash([]);
-  ctx.strokeStyle = "rgba(6, 10, 16, 0.9)";
+  ctx.strokeStyle = "rgba(69, 26, 3, 0.9)";
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.moveTo(anchorX, anchorY);
   ctx.lineTo(endX, endY);
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(203, 213, 225, 0.95)";
+  ctx.strokeStyle = "rgba(254, 243, 199, 0.95)";
   ctx.lineWidth = 1.8;
   ctx.beginPath();
   ctx.moveTo(anchorX, anchorY);
   ctx.lineTo(endX, endY);
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(34, 211, 238, 0.62)";
+  ctx.strokeStyle = "rgba(3, 105, 161, 0.62)";
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.arc(anchorX, anchorY, R * 0.55, -phiRad, 0);
@@ -2914,12 +3352,12 @@ function drawTrackInclineGauge() {
   ctx.font = `700 ${Math.max(7, Math.min(9, 0.44 * s))}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  const labelX = anchorX + R * 0.5;
-  const labelY = anchorY + Math.max(11, R * 0.48);
+  const labelX = anchorX + R * 0.55;
+  const labelY = anchorY - Math.max(11, R * 0.48);
   ctx.lineWidth = 3;
-  ctx.strokeStyle = "rgba(6, 10, 16, 0.9)";
+  ctx.strokeStyle = "rgba(255, 251, 235, 0.94)";
   ctx.strokeText(label, labelX, labelY);
-  ctx.fillStyle = "rgba(203, 213, 225, 0.9)";
+  ctx.fillStyle = "#78350f";
   ctx.fillText(label, labelX, labelY);
 
   ctx.restore();
@@ -3200,11 +3638,10 @@ function cancelFlight() {
     physics: null,
     collision: null,
     endTime: 0,
-    startTime: 0,
-    index: 0
+    startTime: 0
   };
   hideResult();
-  setStatus("idle", "READY TO LAUNCH");
+  setStatus("idle", "READY TO FIRE");
   launchBtn.disabled = false;
 }
 
@@ -3212,7 +3649,7 @@ function showBlockedResult(p, collision) {
   const level = activeLevel();
   const wall = collision.wall;
   const needed = Math.max(0, wall.height - collision.y);
-  const detail = needed > 0.005
+  const detail = needed > 0.01
     ? `${fmt(needed, 2)} m below the clearance line`
     : "at the wall's top edge";
 
@@ -3278,7 +3715,7 @@ function showResult(p, collision = null) {
       <div class="result-stat"><span>Impact Momentum</span><strong>${fmt(p.p_impact, 2)} kg·m/s</strong></div>
     </div>
     <div class="result-actions">
-      <span class="result-tolerance">Target window: ${fmt(level.target - level.tolerance, 1)} m to ${fmt(level.target + level.tolerance, 1)} m<br>Numerical landing: ${fmt(p.dx_actual, 2)} m</span>
+      <span class="result-tolerance">Target window: ${fmt(level.target - level.tolerance, 1)} m to ${fmt(level.target + level.tolerance, 1)} m<br>Analytical landing: ${fmt(p.dx_actual, 2)} m</span>
       <div class="result-btn-group">
         ${nextButton}
         ${restartButton}
@@ -3297,8 +3734,6 @@ function stepFlight(now, token) {
   const elapsed = (now - flight.startTime) / 1000;
 
   if (elapsed >= flight.endTime) {
-    flight.index = Math.max(0, flight.path.length - 1);
-
     if (flight.collision) {
       const collision = flight.collision;
       flight.ball = {
@@ -3336,21 +3771,12 @@ function stepFlight(now, token) {
     return;
   }
 
-  const path = flight.path;
-  let index = flight.index;
-  while (index < path.length - 2 && path[index + 1].t <= elapsed) index++;
-  flight.index = index;
-
-  const a = path[index];
-  const b = path[Math.min(index + 1, path.length - 1)];
-  const span = b.t - a.t;
-  const u = span > 1e-9 ? Math.min(1, Math.max(0, (elapsed - a.t) / span)) : 0;
-
+  const g = -p.a_y;
   flight.ball = {
-    x: a.x + (b.x - a.x) * u,
-    y: a.y + (b.y - a.y) * u,
-    vx: a.vx + (b.vx - a.vx) * u,
-    vy: a.vy + (b.vy - a.vy) * u,
+    x: p.v_0x * elapsed,
+    y: p.y_0 + p.v_0y * elapsed - 0.5 * g * elapsed * elapsed,
+    vx: p.v_0x,
+    vy: p.v_0y - g * elapsed,
     t: elapsed
   };
 
@@ -3371,8 +3797,7 @@ function launch() {
     physics,
     collision: physics.collision,
     endTime: physics.flightEndTime,
-    startTime: performance.now(),
-    index: 0
+    startTime: performance.now()
   };
 
   hideResult();
